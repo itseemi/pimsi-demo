@@ -1,0 +1,20 @@
+PIMSI — Humanitarian Intelligence Platform (Demo)
+Copyright (c) 2026 Eddy Murphy Itse / Stride Resilience Global
+
+All rights reserved.
+
+This demo is published for portfolio, evaluation and demonstration purposes
+only. No part of this software, its design, or its seeded demo data may be
+copied, modified, redistributed, or used operationally or commercially
+without prior written permission from the author.
+
+Third-party components remain under their own licences, including:
+React and ReactDOM (MIT), Babel standalone (MIT), Leaflet (BSD-2-Clause),
+map data (c) OpenStreetMap contributors (ODbL), CARTO basemaps (attribution
+required).
+
+Seeded/demo data in this repository is illustrative and must not be cited
+as operational humanitarian data.
+
+For licensing or partnership enquiries, contact the author via
+https://github.com/itseemi
