@@ -5859,13 +5859,14 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
         if(canFieldCollect||emergencyMode){setMapLayerMsg(st.name+" selected. Zoom to a town (z13+), turn layers on, press LOAD AREA.");}
         else{setAnalyticalTab("trust");setLayer("analytical");} /* state click -> live feeds filtered to that state */
       };
+      const stateLabels=[];
       liveStates.forEach(st=>{
         const r=5+st.rs/14;
         const circle=L.circleMarker([st.lat,st.lng],{radius:r,color:st.color,fillColor:st.color,fillOpacity:0.6,weight:1.5}).addTo(map);
         if(st.rs>=65)L.circleMarker([st.lat,st.lng],{radius:r+6,color:st.color,fillColor:"transparent",fillOpacity:0,weight:0.5,opacity:0.3}).addTo(map);
         if(liveStates.length<=60){ /* labels only when readable; big admin1 sets use hover/click */
           const labelDiv=L.divIcon({html:`<div style="font-family:Share Tech Mono,monospace;text-align:center;cursor:pointer;background:rgba(8,13,24,0.8);padding:1px 4px;border-radius:3px;border:1px solid ${st.color}55;pointer-events:all;white-space:nowrap"><div style="font-size:10px;font-weight:bold;color:${st.color}">${st.name}</div></div>`,className:"",iconSize:[null,null],iconAnchor:[30,0]});
-          const lm=L.marker([st.lat-0.65,st.lng],{icon:labelDiv,interactive:true}).addTo(map);
+          const lm=L.marker([st.lat-0.65,st.lng],{icon:labelDiv,interactive:true});stateLabels.push(lm);
           lm.on("click",()=>openStateFeeds(st));
         }
         circle.bindTooltip(st.name+(st.coordsApprox?" (approx. position)":""),{direction:"top"});
@@ -5874,6 +5875,8 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
         circle.on("mousemove",function(e){setGeoHover(prev=>prev?{...prev,x:e.originalEvent.clientX,y:e.originalEvent.clientY}:null);});
         circle.on("mouseout",function(){setGeoHover(null);});
       });
+      const syncLabels=()=>{const show=map.getZoom()>=7;stateLabels.forEach(m=>{if(show&&!map.hasLayer(m))m.addTo(map);if(!show&&map.hasLayer(m))map.removeLayer(m);});};
+      map.on("zoomend",syncLabels);syncLabels();
     },300);
   },[layer]);
 
