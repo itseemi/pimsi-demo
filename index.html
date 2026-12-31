@@ -2166,6 +2166,22 @@ function useGlobal(){return React.useContext(GlobalCtx);}
    tile errors, and swap once to CARTO basemaps so the map never sits blank.
    Offline: errorTileUrl keeps markers/labels visible on the container ground. */
 const TRANSPARENT_TILE="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=";
+function pimsiMlMap(el,centerLatLng,zoom,opts){
+  const map=new maplibregl.Map({container:el,style:"https://tiles.openfreemap.org/styles/liberty",center:[centerLatLng[1],centerLatLng[0]],zoom:zoom||5,pitch:25,interactive:!(opts&&opts.static)});
+  if(!(opts&&opts.static))map.addControl(new maplibregl.NavigationControl());
+  map._pimsiMarkers=[];
+  map._pimsiDot=function(lat,lng,color,radius,popupHtml,onClick,label){
+    const d=document.createElement("div");d.style.cssText="width:"+(radius*2)+"px;height:"+(radius*2)+"px;border-radius:50%;background:"+color+";border:2px solid #fff;cursor:pointer;opacity:.85";
+    if(label)d.title=label;
+    const mk=new maplibregl.Marker({element:d}).setLngLat([lng,lat]);
+    if(popupHtml)mk.setPopup(new maplibregl.Popup().setHTML(popupHtml));
+    mk.addTo(map);map._pimsiMarkers.push(mk);
+    if(onClick)d.addEventListener("click",onClick);
+    return mk;};
+  map._pimsiClear=function(){map._pimsiMarkers.forEach(m=>m.remove());map._pimsiMarkers=[];};
+  map._pimsiFit=function(pts,maxZoom){if(!pts.length)return;const b=new maplibregl.LngLatBounds();pts.forEach(pt=>b.extend([pt[1],pt[0]]));map.fitBounds(b,{padding:40,maxZoom:maxZoom||13});};
+  return map;
+}
 function addBasemap(map){
   if(!window.L||!map)return null;
   const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
@@ -4389,13 +4405,10 @@ function ContinentSelector({user,onSelect,onLogout}){
   useEffect(()=>{setTimeout(()=>setVis(true),100);},[]);
   useEffect(()=>{
     if(mapInitRef.current)return;mapInitRef.current=true;
-    setTimeout(()=>{const el=document.getElementById("cont-map");if(!el||el._leaflet_id)return;
-      const map=L.map("cont-map",{center:[15,10],zoom:2,minZoom:1,maxZoom:4,zoomControl:true,scrollWheelZoom:true});
-      addBasemap(map);
+    setTimeout(()=>{const el=document.getElementById("cont-map");if(!el||!window.maplibregl)return;
+      const map=pimsiMlMap(el,[15,10],2);
       CONTINENTS.forEach(c=>{
-        const circle=L.circleMarker([c.center[0],c.center[1]],{radius:14,color:c.color,fillColor:c.color,fillOpacity:0.45,weight:1}).addTo(map);
-        circle.bindPopup(`<div style="min-width:150px"><div style="font-size:15px;font-weight:700;color:${c.color}">${c.emoji} ${c.name}</div><div style="font-size:13px;color:#94a3b8">${c.sub}</div></div>`);
-        circle.on("click",()=>{setSel(c.id);setTimeout(()=>onSelect(c),500);});
+        map._pimsiDot(c.center[0],c.center[1],c.color,14,`<div style="min-width:150px"><div style="font-size:15px;font-weight:700;color:${c.color}">${c.emoji} ${c.name}</div><div style="font-size:13px;color:#64748b">${c.sub}</div></div>`,()=>{setSel(c.id);setTimeout(()=>onSelect(c),500);},c.name);
       });
     },300);
   },[]);
@@ -4455,13 +4468,11 @@ function CountrySelector({continent,user,onSelect,onBack,onLogout}){
   useEffect(()=>{setTimeout(()=>setVis(true),100);},[]);
   useEffect(()=>{
     if(mapInitRef.current)return;mapInitRef.current=true;
-    setTimeout(()=>{const el=document.getElementById("country-map");if(!el||el._leaflet_id)return;
-      const map=L.map("country-map",{center:continent.center,zoom:continent.zoom,zoomControl:true,scrollWheelZoom:true});
-      addBasemap(map);
+    setTimeout(()=>{const el=document.getElementById("country-map");if(!el||!window.maplibregl)return;
+      const map=pimsiMlMap(el,continent.center,continent.zoom);
       countries.forEach(c=>{
-        const circle=L.circleMarker([c.lat,c.lng],{radius:6+c.rs/13,color:c.color,fillColor:c.color,fillOpacity:0.5,weight:1}).addTo(map);
-        circle.bindPopup(()=>{const fm=document.body.classList.contains("field-mode-on");const score=fm?Math.floor(c.rs/10)*10:c.rs;const lbl=fm?(c.rs>=80?"HIGH RISK":c.rs>=50?"ELEVATED":"MONITORED"):c.status;return`<div style="min-width:190px"><div style="font-size:16px;font-weight:700;color:${c.color};font-family:Orbitron,monospace">${c.name}</div><div style="font-size:13px;color:${c.color}99;font-style:italic">${c.localName||""}</div><div style="font-size:22px;font-weight:900;color:${c.color};font-family:Orbitron,monospace;margin:6px 0">${score}</div><div style="font-size:12px;color:#6b7280">${c.idps} IDPs · ${lbl}</div></div>`;});
-        circle.on("click",()=>{setSel(c.name);setTimeout(()=>onSelect(c),400);});
+        const fm=document.body.classList.contains("field-mode-on");const score=fm?Math.floor(c.rs/10)*10:c.rs;const lbl=fm?(c.rs>=80?"HIGH RISK":c.rs>=50?"ELEVATED":"MONITORED"):c.status;
+        map._pimsiDot(c.lat,c.lng,c.color,6+c.rs/13,`<div style="min-width:190px"><div style="font-size:16px;font-weight:700;color:${c.color}">${c.name}</div><div style="font-size:22px;font-weight:900;color:${c.color};margin:6px 0">${score}</div><div style="font-size:12px;color:#6b7280">${c.idps} IDPs · ${lbl}</div></div>`,()=>{setSel(c.name);setTimeout(()=>onSelect(c),400);},c.name);
       });
     },300);
   },[]);
@@ -4526,10 +4537,9 @@ function StateSelector({country,continent,user,onSelect,onBack,onLogout}){
   useEffect(()=>{setTimeout(()=>setVis(true),100);},[]);
   useEffect(()=>{
     if(!mapInitRef.current){mapInitRef.current=true;
-      setTimeout(()=>{const el=document.getElementById("state-sel-map");if(!el||el._leaflet_id)return;
-        const map=L.map("state-sel-map",{center:isSudan?[14.5,29]:[country.lat,country.lng],zoom:isSudan?5:4,zoomControl:true,scrollWheelZoom:true});
-        addBasemap(map);
-        states.forEach(st=>{const r=5+st.rs/14;const circle=L.circleMarker([st.lat,st.lng],{radius:r,color:st.color,fillColor:st.color,fillOpacity:0.65,weight:2}).addTo(map);circle.on("click",()=>{setSel(st.name);setTimeout(()=>onSelect(st),350);});});
+      setTimeout(()=>{const el=document.getElementById("state-sel-map");if(!el||!window.maplibregl)return;
+        const map=pimsiMlMap(el,isSudan?[14.5,29]:[country.lat,country.lng],isSudan?5:4);
+        states.forEach(st=>{map._pimsiDot(st.lat,st.lng,st.color,5+st.rs/14,"<b>"+st.name+"</b>",()=>{setSel(st.name);setTimeout(()=>onSelect(st),350);},st.name);});
       },300);}
   },[]);
   const criticalStates=[...states].filter(s=>s.rs>=80).sort((a,b)=>b.rs-a.rs);
@@ -5875,11 +5885,10 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
     if(layer==="geo"){miniMapInitRef.current=false;if(miniMapRef.current){try{miniMapRef.current.remove();}catch(e){}miniMapRef.current=null;}return;}
     if(miniMapInitRef.current)return;miniMapInitRef.current=true;
     setTimeout(()=>{
-      const el=document.getElementById("mini-map");if(!el||el._leaflet_id)return;
-      const map=L.map("mini-map",{center:isSudan?[15.5,30.5]:[country.lat,country.lng],zoom:isSudan?4:3,zoomControl:false,scrollWheelZoom:false,dragging:false});
-      addBasemap(map);
+      const el=document.getElementById("mini-map");if(!el||!window.maplibregl)return;
+      const map=pimsiMlMap(el,isSudan?[15.5,30.5]:[country.lat,country.lng],isSudan?4:3,{static:true});
       miniMapRef.current=map;
-      liveStates.forEach(st=>{L.circleMarker([st.lat,st.lng],{radius:3+st.rs/22,color:st.color,fillColor:st.color,fillOpacity:0.6,weight:1}).addTo(map);});
+      liveStates.forEach(st=>{map._pimsiDot(st.lat,st.lng,st.color,3+st.rs/22,null,null,st.name);});
     },400);
   },[layer]);
 
@@ -6845,31 +6854,25 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   useEffect(()=>{
     if(adminTab!=="alerts"||!workerLoc)return;
     const el=document.getElementById("admin-worker-map");
-    if(!el||typeof L==="undefined")return;
+    if(!el||!window.maplibregl)return;
     if(!workerMapRef.current||workerMapRef.current.getContainer()!==el){
-      workerMapRef.current=L.map(el,{center:[9,8],zoom:5,zoomControl:true});
-      addBasemap(workerMapRef.current);
-      workerLayerRef.current=L.layerGroup().addTo(workerMapRef.current);
+      workerMapRef.current=pimsiMlMap(el,[9,8],5);
     }
-    const layer=workerLayerRef.current;layer.clearLayers();
+    workerMapRef.current._pimsiClear();
     const pts=[];
     const escHtml=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     workerLoc.workers.filter(w=>w.lat!=null&&w.lng!=null).forEach(w=>{
       const emergency=w.status==="emergency";
       const col=emergency?"#ef4444":w.stale?"#eab308":"#10b981";
       pts.push([w.lat,w.lng]);
-      L.circleMarker([w.lat,w.lng],{radius:emergency?11:8,color:col,fillColor:col,fillOpacity:0.85,weight:2})
-        .addTo(layer)
-        .bindPopup(`<b style="font-family:monospace">${escHtml(w.name)}</b><br>${emergency?"🚨 EMERGENCY / KILL SWITCH":"◎ ON DUTY"}${w.stale?" · STALE":""}<br>Last ping: ${w.lastLocationAt?new Date(w.lastLocationAt).toLocaleString():"—"}<br>Accuracy: ${w.accuracyM!=null?"±"+Math.round(w.accuracyM)+"m":"—"}<br>Auto-off: ${new Date(w.autoOffAt).toLocaleString()}`);
+      workerMapRef.current._pimsiDot(w.lat,w.lng,col,emergency?11:8,`<b style="font-family:monospace">${escHtml(w.name)}</b><br>${emergency?"🚨 EMERGENCY / KILL SWITCH":"◎ ON DUTY"}${w.stale?" · STALE":""}<br>Last ping: ${w.lastLocationAt?new Date(w.lastLocationAt).toLocaleString():"—"}<br>Accuracy: ${w.accuracyM!=null?"±"+Math.round(w.accuracyM)+"m":"—"}<br>Auto-off: ${new Date(w.autoOffAt).toLocaleString()}`,null,w.name);
     });
     workerLoc.safetyEvents.filter(e=>e.lat!=null&&e.lng!=null).forEach(e=>{
       pts.push([e.lat,e.lng]);
-      L.marker([e.lat,e.lng],{icon:L.divIcon({html:`<div style="font-size:20px;line-height:1">🚨</div>`,className:"",iconAnchor:[10,10]})})
-        .addTo(layer)
-        .bindPopup(`<b style="font-family:monospace">${escHtml(e.name)}</b><br>${escHtml(e.type.replace("_"," ").toUpperCase())} · ${new Date(e.ts).toLocaleString()}<br>Last consented location${e.locationAt?": "+new Date(e.locationAt).toLocaleString():""}`);
+      workerMapRef.current._pimsiDot(e.lat,e.lng,"#ef4444",12,`<b style="font-family:monospace">🚨 ${escHtml(e.name)}</b><br>${escHtml(e.type.replace("_"," ").toUpperCase())} · ${new Date(e.ts).toLocaleString()}<br>Last consented location${e.locationAt?": "+new Date(e.locationAt).toLocaleString():""}`,null,e.name);
     });
-    if(pts.length)workerMapRef.current.fitBounds(pts,{padding:[30,30],maxZoom:13});
-    setTimeout(()=>{try{workerMapRef.current.invalidateSize();}catch(e){}},200);
+    if(pts.length)workerMapRef.current._pimsiFit(pts,13);
+    setTimeout(()=>{try{workerMapRef.current.resize();}catch(e){}},200);
   },[adminTab,workerLoc]);
   const ackSafety=async(id)=>{
     if(ackingSafetyId)return;setAckingSafetyId(id);setWorkerLocError("");
@@ -6944,25 +6947,20 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   useEffect(()=>{
     if(adminTab!=="overview")return;
     const el=document.getElementById("admin-mesh-map");
-    if(!el||typeof L==="undefined")return;
+    if(!el||!window.maplibregl)return;
     if(!meshMapRef.current||meshMapRef.current.getContainer()!==el){
-      meshMapRef.current=L.map(el,{center:[14,28],zoom:5,zoomControl:true});
-      addBasemap(meshMapRef.current);
-      meshLayerRef.current=L.layerGroup().addTo(meshMapRef.current);
+      meshMapRef.current=pimsiMlMap(el,[14,28],5);
     }
-    const layer=meshLayerRef.current;layer.clearLayers();
+    meshMapRef.current._pimsiClear();
     const statusColors={live:"#10b981",delayed:"#eab308",offline:"#ef4444",never:"#64748b",disabled:"#475569"};
     const escHtml=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const pts=[];
     nodes.filter(n=>n.lat!=null&&n.lng!=null).forEach(n=>{
       const col=statusColors[n.status]||"#475569";pts.push([n.lat,n.lng]);
-      L.circleMarker([n.lat,n.lng],{radius:8,color:col,fillColor:col,fillOpacity:0.8,weight:2})
-        .addTo(layer)
-        .bindPopup(`<b style="font-family:monospace">${escHtml(n.name)}</b><br>${escHtml(n.typeLabel)} · Status: <b style="color:${col}">${n.status.toUpperCase()}</b>${n.battery!=null?"<br>Battery: "+n.battery+"%":""}${n.pending!=null?"<br>Pending: "+n.pending+" records":""}<br>Last heartbeat: ${n.lastSync?new Date(n.lastSync).toLocaleString():"never"}`);
-      L.marker([n.lat,n.lng],{icon:L.divIcon({html:`<div style="font-family:Share Tech Mono,monospace;font-size:9px;background:#1a2742cc;color:${col};padding:2px 4px;border:1px solid ${col}44;border-radius:2px;white-space:nowrap">${escHtml(n.shortId)}</div>`,className:"",iconAnchor:[0,-12]})}).addTo(layer);
+      meshMapRef.current._pimsiDot(n.lat,n.lng,col,8,`<b style="font-family:monospace">${escHtml(n.name)}</b><br>${escHtml(n.typeLabel)} · Status: <b style="color:${col}">${n.status.toUpperCase()}</b>${n.battery!=null?"<br>Battery: "+n.battery+"%":""}${n.pending!=null?"<br>Pending: "+n.pending+" records":""}<br>Last heartbeat: ${n.lastSync?new Date(n.lastSync).toLocaleString():"never"}`,null,n.shortId);
     });
-    if(pts.length)meshMapRef.current.fitBounds(pts,{padding:[30,30],maxZoom:10});
-    setTimeout(()=>{try{meshMapRef.current.invalidateSize();}catch(e){}},200);
+    if(pts.length)meshMapRef.current._pimsiFit(pts,10);
+    setTimeout(()=>{try{meshMapRef.current.resize();}catch(e){}},200);
   },[adminTab,nodes]);
 
   // G2 — Field-report velocity sparkline SVG
