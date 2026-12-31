@@ -801,16 +801,16 @@ window.PIMSI_BACKEND={
      from the consented duty session's last ping — never a fresh GPS
      grab while off duty. Emergency keeps the session live for rescue
      until the worker goes off duty or it auto-expires. */
-  sendSafetyEvent:async function(eventType,duty){
+  sendSafetyEvent:async function(eventType,duty,coords){
     var db=this.requireDb();var p=await this.currentProfile();
     if(!p||p.status!=="approved")throw new Error("Approved account required for a safety alert.");
     if(!p.organisation_id)throw new Error("No organisation linked — safety alert has no Admin to reach. Ask Admin to link your profile.");
     var type=["kill_switch","sos","check_in","safe"].indexOf(eventType)>=0?eventType:"sos";
     var row={session_id:duty&&duty.live?duty.id:null,user_id:p.id,organisation_id:p.organisation_id,
       event_type:type,status:"open",
-      latitude:duty&&duty.live?duty.lat:null,longitude:duty&&duty.live?duty.lng:null,
-      accuracy_m:duty&&duty.live?duty.accuracyM:null,
-      location_at:duty&&duty.live?duty.lastLocationAt:null};
+      latitude:coords?coords.lat:(duty&&duty.live?duty.lat:null),longitude:coords?coords.lng:(duty&&duty.live?duty.lng:null),
+      accuracy_m:coords?coords.accuracy:(duty&&duty.live?duty.accuracyM:null),
+      location_at:coords?new Date().toISOString():(duty&&duty.live?duty.lastLocationAt:null)};
     var r=await db.from("worker_safety_events").insert(row).select("*").single();
     if(r.error)throw this.locationError(r.error);
     if(row.session_id&&(type==="kill_switch"||type==="sos")){
@@ -7691,11 +7691,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(<PimsiErrorBoundary>
     </div>
 
     <div class="pfc-danger">
-      <div class="pfc-danger-title">⚠ KILL SWITCH / PIN</div>
-      <p>Kill switch wipes local field data on this device and sends a danger alert to your organisation's Admin. If you are on duty, your last consented location goes with the alert and sharing stays on for rescue until you go off duty or the timer ends. Off duty, no location is attached.</p>
-      <label class="pfc-label" for="pfc-pin">PIN (LOCAL, NOT STORED)</label>
-      <input class="pfc-input" id="pfc-pin" type="password" inputmode="numeric" placeholder="Enter PIN"/>
-      <button class="pfc-btn pfc-kill" id="pfc-kill" type="button">KILL SWITCH</button>
+      <div class="pfc-danger-title">⚠ EMERGENCY KILL SWITCH</div>
+      <p><b>Press and hold 1 second.</b> No PIN. Local field data wipes instantly, danger alert + GPS goes to your organisation Admin immediately, and location trail continues for 1 hour for rescue.</p>
+      <button class="pfc-btn pfc-kill" id="pfc-kill" type="button">HOLD 1s — KILL SWITCH</button>
       <div class="pfc-msg" id="pfc-kill-msg"></div>
     </div>
   </div>
@@ -7877,23 +7875,53 @@ ReactDOM.createRoot(document.getElementById("root")).render(<PimsiErrorBoundary>
     }catch(e){/* not signed in / SQL not run yet: stay off duty, no sharing */}
   })();
   window.addEventListener('pagehide',function(){stopWatch();});
-  document.getElementById('pfc-kill').onclick=async function(){
-    var pin=document.getElementById('pfc-pin').value.trim();
+  var killHoldTimer=null,killFired=false;
+  async function fireKillSwitch(){
+    if(killFired)return;killFired=true;
     var msg=document.getElementById('pfc-kill-msg');
-    if(!pin){msg.textContent='Enter a PIN first.';msg.className='pfc-msg err';return;}
-    if(!confirm('Kill switch: wipe local field queue on this device and send a danger alert to your organisation Admin?'+(duty&&duty.live?' Your last consented duty location will be attached and sharing stays on for rescue.':' You are off duty, so no location will be attached.')))return;
-    var sent=false,sendErr='';
-    try{await window.PIMSI_BACKEND.sendSafetyEvent('kill_switch',duty);sent=true;
-      if(duty&&duty.live){duty.status='emergency';duty.safetyStatus='kill_switch';dutyUi();}
-    }catch(e){sendErr=e.message||'server unreachable';}
-    try{var alerts=JSON.parse(localStorage.getItem('pimsi_killswitch_alerts_v1')||'[]');alerts.unshift({id:'KS'+Date.now().toString(36).toUpperCase(),ts:new Date().toISOString(),login:'field coordinator',status:'OPEN',location:(duty&&duty.lat!=null)?duty.lat.toFixed(5)+', '+duty.lng.toFixed(5):null,detail:'Kill switch used; local field queue/uploads/Intel cleared on this device.'+(sent?' Danger alert sent to organisation Admin.':' Server alert FAILED: '+sendErr)});localStorage.setItem('pimsi_killswitch_alerts_v1',JSON.stringify(alerts));}catch(e){}
+    /* 1) WIPE FIRST — within 2 seconds, no PIN, no confirm */
     localStorage.removeItem(KEY);localStorage.removeItem(UPKEY);localStorage.removeItem(INTELKEY);
-    document.getElementById('pfc-pin').value='';
-    render();
-    msg.textContent=sent?'Kill switch used: local queue wiped, danger alert sent to your organisation Admin'+(duty&&duty.live?' with your last duty location. Sharing stays on for rescue — GO OFF DUTY to stop.':'.')
-      :'Kill switch used: local queue wiped, but the server alert FAILED ('+sendErr+'). A local record was kept for Admin on this device.';
-    msg.className='pfc-msg err';
-  };
+    try{render();}catch(e){}
+    if(msg){msg.textContent='Wiped. Sending danger alert…';msg.className='pfc-msg err';}
+    /* 2) Fresh GPS (kill-switch consent), max ~1.5s wait */
+    var coords=null;
+    if(navigator.geolocation){
+      coords=await new Promise(function(res){
+        var done=false;var to=setTimeout(function(){if(!done){done=true;res(null);}},1500);
+        navigator.geolocation.getCurrentPosition(function(p){if(!done){done=true;clearTimeout(to);res({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy});}},
+          function(){if(!done){done=true;clearTimeout(to);res(null);}},{timeout:1400,maximumAge:60000});
+      });
+    }
+    if(!coords&&duty&&duty.lat!=null)coords={lat:duty.lat,lng:duty.lng,accuracy:duty.accuracyM};
+    /* 3) Alert Admin immediately */
+    var sent=false,sendErr='';
+    try{await window.PIMSI_BACKEND.sendSafetyEvent('kill_switch',duty,coords);sent=true;
+      if(duty&&duty.live){duty.status='emergency';duty.safetyStatus='kill_switch';try{dutyUi();}catch(e){}}
+    }catch(e){sendErr=e.message||'server unreachable';}
+    try{var alerts=JSON.parse(localStorage.getItem('pimsi_killswitch_alerts_v1')||'[]');alerts.unshift({id:'KS'+Date.now().toString(36).toUpperCase(),ts:new Date().toISOString(),login:'field coordinator',status:'OPEN',location:coords?coords.lat.toFixed(5)+', '+coords.lng.toFixed(5):null,detail:'Emergency kill switch (hold, no PIN); local data wiped instantly.'+(sent?' Danger alert + GPS sent to Admin; 1-hour location trail active.':' Server alert FAILED: '+sendErr)});localStorage.setItem('pimsi_killswitch_alerts_v1',JSON.stringify(alerts));}catch(e){}
+    if(msg)msg.textContent=sent?'Wiped. Danger alert + location sent to Admin. Location trail active for 1 hour.':'Wiped, but server alert FAILED ('+sendErr+'). Trail will keep retrying for 1 hour.';
+    /* 4) 1-hour invisible trail: ping every 60s */
+    var trailEnd=Date.now()+60*60*1000;
+    var trail=setInterval(async function(){
+      if(Date.now()>trailEnd){clearInterval(trail);return;}
+      if(!navigator.geolocation)return;
+      navigator.geolocation.getCurrentPosition(async function(p){
+        var c={lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy};
+        try{
+          if(duty&&duty.live&&duty.id)await window.PIMSI_BACKEND.pingDuty(duty.id,c);
+          else await window.PIMSI_BACKEND.sendSafetyEvent('sos',duty,c);
+        }catch(e){}
+      },function(){},{timeout:10000,maximumAge:30000});
+    },60000);
+  }
+  var killBtn=document.getElementById('pfc-kill');
+  function killPressStart(e){e.preventDefault();killBtn.textContent='HOLD…';killHoldTimer=setTimeout(fireKillSwitch,1000);}
+  function killPressEnd(){if(killHoldTimer){clearTimeout(killHoldTimer);killHoldTimer=null;}if(!killFired)killBtn.textContent='HOLD 1s — KILL SWITCH';}
+  killBtn.addEventListener('pointerdown',killPressStart);
+  killBtn.addEventListener('pointerup',killPressEnd);
+  killBtn.addEventListener('pointerleave',killPressEnd);
+  killBtn.addEventListener('touchstart',killPressStart,{passive:false});
+  killBtn.addEventListener('touchend',killPressEnd);
   render();
 })();
 </script>
