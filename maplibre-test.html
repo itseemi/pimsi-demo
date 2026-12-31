@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIMSI MapLibre Test</title>
+<link href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
+<style>body{margin:0;font-family:monospace;background:#0b1220;color:#e2e8f0}#map{position:absolute;inset:48px 0 0 0}header{height:48px;display:flex;align-items:center;gap:16px;padding:0 16px;background:#1a2742}b{color:#f59e0b}.pin{font-size:24px}</style></head>
+<body><header><b>PIMSI</b><span>MapLibre GL test — Nigeria</span><span id="z"></span></header><div id="map"></div>
+<script>
+const states=[["Abia",5.45,7.52],["Adamawa",9.33,12.5],["Akwa Ibom",5,7.85],["Anambra",6.22,7.07],["Bauchi",10.5,10],["Bayelsa",4.77,6.07],["Benue",7.33,8.75],["Borno",11.5,13],["Cross River",5.87,8.6],["Delta",5.53,5.9],["Ebonyi",6.25,8.08],["Edo",6.53,5.9],["Ekiti",7.67,5.25],["Enugu",6.5,7.5],["Federal Capital Territory",9.07,7.48],["Gombe",10.25,11.17],["Imo",5.48,7.03],["Jigawa",12,9.75],["Kaduna",10.52,7.44],["Kano",12,8.52],["Katsina",12.98,7.6],["Kebbi",11.5,4],["Kogi",7.8,6.73],["Kwara",8.97,4.39],["Lagos",6.52,3.37],["Nasarawa",8.53,8.52],["Niger",9.93,5.6],["Ogun",7,3.58],["Ondo",7.25,5.2],["Osun",7.63,4.52],["Oyo",8,4],["Plateau",9.22,9.75],["Rivers",4.85,6.83],["Sokoto",13.06,5.24],["Taraba",8,10.5],["Yobe",12,11.5],["Zamfara",12.17,6.25]];
+const map=new maplibregl.Map({container:'map',style:'https://demotiles.maplibre.org/style.json',center:[8,9.5],zoom:5.5});
+map.addControl(new maplibregl.NavigationControl());
+map.on('load',()=>{
+ map.addSource('states',{type:'geojson',data:{type:'FeatureCollection',features:states.map(s=>({type:'Feature',properties:{name:s[0]},geometry:{type:'Point',coordinates:[s[2],s[1]]}}))}});
+ map.addLayer({id:'dots',type:'circle',source:'states',paint:{'circle-radius':7,'circle-color':'#f59e0b','circle-stroke-color':'#fff','circle-stroke-width':1.5}});
+ map.addLayer({id:'labels',type:'symbol',source:'states',minzoom:7,layout:{'text-field':['get','name'],'text-size':12,'text-offset':[0,1.2]},paint:{'text-color':'#e2e8f0','text-halo-color':'#0b1220','text-halo-width':2}});
+ const el=document.createElement('div');el.className='pin';el.textContent='📍';
+ new maplibregl.Marker({element:el}).setLngLat([7.4969,9.0567]).setPopup(new maplibregl.Popup().setHTML('<b>Displacement / new arrivals</b><br>9.05670, 7.49690<br>Federal Capital Territory, Nigeria')).addTo(map);
+ map.on('click','dots',e=>{new maplibregl.Popup().setLngLat(e.lngLat).setHTML('<b>'+e.features[0].properties.name+'</b>').addTo(map);});
+ const z=()=>document.getElementById('z').textContent='zoom '+map.getZoom().toFixed(1)+' · labels at 7+';map.on('zoom',z);z();
+});
+</script></body></html>
