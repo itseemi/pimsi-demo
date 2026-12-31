@@ -5466,7 +5466,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
           notes.push((kind==="roadblock"?"Roadblocks":"Field pins")+": "+show.length);
         }else{
           const r=await fetchOverpassLayer(kind,map.getBounds(),field2g);
-          r.items.forEach(item=>{const el=document.createElement('div');el.textContent='•';el.style.cssText='font-size:20px;color:#22d3ee';const mk=new maplibregl.Marker({element:el}).setLngLat([item.lng,item.lat]).setPopup(new maplibregl.Popup().setHTML('<b>'+String(item.name||kind).replace(/</g,'&lt;')+'</b>')).addTo(map);group.markers.push(mk);});
+          r.items.forEach(item=>{const el=document.createElement('div');el.textContent={hospital:'🏥',school:'🏫',water:'💧',power:'⚡',checkpoint:'🚧'}[kind]||'📍';el.style.cssText='font-size:34px;background:rgba(8,13,24,.9);border:2px solid #22d3ee;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px #22d3ee';const mk=new maplibregl.Marker({element:el}).setLngLat([item.lng,item.lat]).setPopup(new maplibregl.Popup().setHTML('<b>'+String(item.name||kind).replace(/</g,'&lt;')+'</b>')).addTo(map);group.markers.push(mk);});
           notes.push(kind+": "+r.items.length+(r.cached?" (cached)":" (OSM)"));
         }
       }
@@ -5886,7 +5886,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
     if(miniMapInitRef.current)return;miniMapInitRef.current=true;
     setTimeout(()=>{
       const el=document.getElementById("mini-map");if(!el||!window.maplibregl)return;
-      const map=pimsiMlMap(el,isSudan?[15.5,30.5]:[country.lat,country.lng],isSudan?4:3,{static:true});
+      const map=pimsiMlMap(el,isSudan?[15.5,30.5]:[country.lat,country.lng],isSudan?5:5,{static:true});
       miniMapRef.current=map;
       liveStates.forEach(st=>{map._pimsiDot(st.lat,st.lng,st.color,3+st.rs/22,null,null,st.name);});
     },400);
