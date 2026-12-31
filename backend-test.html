@@ -14,6 +14,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml"/>
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png"/>
 <link rel="apple-touch-icon" href="icon-192.png"/>
+<link href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css" rel="stylesheet"><script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';document.head.appendChild(s);"></script>
 <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
@@ -5446,16 +5447,16 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
     const notes=[];
     try{
       for(const kind of wanted){
-        if(!mapLayerGroupsRef.current[kind])mapLayerGroupsRef.current[kind]=L.layerGroup().addTo(map);
+        if(!mapLayerGroupsRef.current[kind])mapLayerGroupsRef.current[kind]={markers:[],clearLayers:function(){this.markers.forEach(m=>m.remove());this.markers=[];}};
         const group=mapLayerGroupsRef.current[kind];group.clearLayers();
         if(kind==="pins"||kind==="roadblock"){
           const pins=await window.PIMSI_BACKEND.fetchMapPins(country.name);
           const show=kind==="roadblock"?pins.filter(x=>x.pinType==="roadblock"):pins;
-          show.forEach(pin=>mapPinMarker(pin).addTo(group));
+          show.forEach(pin=>{const el=document.createElement('div');el.textContent='📍';el.style.fontSize='22px';el.title=pin.title||'';const mk=new maplibregl.Marker({element:el}).setLngLat([pin.lng,pin.lat]).setPopup(new maplibregl.Popup().setHTML('<b>'+String(pin.title||pin.pinType||'Pin').replace(/</g,'&lt;')+'</b><br>'+String(pin.state||'')+', '+String(pin.country||''))).addTo(map);group.markers.push(mk);});
           notes.push((kind==="roadblock"?"Roadblocks":"Field pins")+": "+show.length);
         }else{
           const r=await fetchOverpassLayer(kind,map.getBounds(),field2g);
-          r.items.forEach(item=>osmMarker(kind,item).addTo(group));
+          r.items.forEach(item=>{const el=document.createElement('div');el.textContent='•';el.style.cssText='font-size:20px;color:#22d3ee';const mk=new maplibregl.Marker({element:el}).setLngLat([item.lng,item.lat]).setPopup(new maplibregl.Popup().setHTML('<b>'+String(item.name||kind).replace(/</g,'&lt;')+'</b>')).addTo(map);group.markers.push(mk);});
           notes.push(kind+": "+r.items.length+(r.cached?" (cached)":" (OSM)"));
         }
       }
@@ -5467,7 +5468,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
     setMapLayers(prev=>{
       const next={...prev,[kind]:!prev[kind]};
       const map=mainMapRef.current;
-      if(kind==="detail"&&map&&next.detail&&map.getZoom()<15)map.flyTo(map.getCenter(),15,{duration:1});
+      if(kind==="detail"&&map&&next.detail&&map.getZoom()<15)map.flyTo({center:map.getCenter(),zoom:15,duration:1000});
       if(!next[kind]&&mapLayerGroupsRef.current[kind])mapLayerGroupsRef.current[kind].clearLayers();
       return next;
     });
@@ -5480,8 +5481,8 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
       try{
         const pin=await window.PIMSI_BACKEND.createMapPin({pinType:pinForm.pinType,title:pinForm.title,
           notes:pinForm.notes,country:country.name,state:selectedState||initialState?.name||"",lat,lng});
-        if(!mapLayerGroupsRef.current.pins)mapLayerGroupsRef.current.pins=L.layerGroup().addTo(map);
-        mapPinMarker(pin).addTo(mapLayerGroupsRef.current.pins);
+        if(!mapLayerGroupsRef.current.pins)mapLayerGroupsRef.current.pins={markers:[],clearLayers:function(){this.markers.forEach(m=>m.remove());this.markers=[];}};
+        {const el=document.createElement('div');el.textContent='📍';el.style.fontSize='22px';const mk=new maplibregl.Marker({element:el}).setLngLat([pin.lng,pin.lat]).addTo(map);mapLayerGroupsRef.current.pins.markers.push(mk);}
         setMapLayers(prev=>({...prev,pins:true}));
         setPinForm(f=>({...f,title:"",notes:""}));
         setMapLayerMsg("Pin saved: "+pin.title);
@@ -5848,35 +5849,25 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
     if(layer!=="geo"){mapInitRef.current=false;if(mainMapRef.current){try{mainMapRef.current.remove();}catch(e){}mainMapRef.current=null;}return;}
     if(mapInitRef.current)return;mapInitRef.current=true;
     setTimeout(()=>{
-      const el=document.getElementById("main-map");if(!el||el._leaflet_id)return;
-      const map=L.map("main-map",{center:isSudan?[15.5,30.5]:[country.lat,country.lng],zoom:isSudan?6:5,zoomControl:true,scrollWheelZoom:true});
-      addBasemap(map);
+      const el=document.getElementById("main-map");if(!el||!window.maplibregl)return;
+      const map=new maplibregl.Map({container:"main-map",style:"https://tiles.openfreemap.org/styles/liberty",center:isSudan?[30.5,15.5]:[country.lng,country.lat],zoom:isSudan?6:5,pitch:30});
+      map.addControl(new maplibregl.NavigationControl());
       mainMapRef.current=map;
-      fetchAdmin1Centroids(country.name).catch(()=>{}); /* lazy OSM admin1 centroids -> cache for feeds/next visit */
+      fetchAdmin1Centroids(country.name).catch(()=>{});
       const openStateFeeds=st=>{
-        map.flyTo([st.lat,st.lng],9,{duration:1.2});
+        map.flyTo({center:[st.lng,st.lat],zoom:9,duration:1200});
         setSelectedState(st.name);setGeoHover(null);setPulse(st);
         if(canFieldCollect||emergencyMode){setMapLayerMsg(st.name+" selected. Zoom to a town (z13+), turn layers on, press LOAD AREA.");}
-        else{setAnalyticalTab("trust");setLayer("analytical");} /* state click -> live feeds filtered to that state */
+        else{setAnalyticalTab("trust");setLayer("analytical");}
       };
-      const stateLabels=[];
-      liveStates.forEach(st=>{
-        const r=5+st.rs/14;
-        const circle=L.circleMarker([st.lat,st.lng],{radius:r,color:st.color,fillColor:st.color,fillOpacity:0.6,weight:1.5}).addTo(map);
-        if(st.rs>=65)L.circleMarker([st.lat,st.lng],{radius:r+6,color:st.color,fillColor:"transparent",fillOpacity:0,weight:0.5,opacity:0.3}).addTo(map);
-        if(liveStates.length<=60){ /* labels only when readable; big admin1 sets use hover/click */
-          const labelDiv=L.divIcon({html:`<div style="font-family:Share Tech Mono,monospace;text-align:center;cursor:pointer;background:rgba(8,13,24,0.8);padding:1px 4px;border-radius:3px;border:1px solid ${st.color}55;pointer-events:all;white-space:nowrap"><div style="font-size:10px;font-weight:bold;color:${st.color}">${st.name}</div></div>`,className:"",iconSize:[null,null],iconAnchor:[30,0]});
-          const lm=L.marker([st.lat-0.65,st.lng],{icon:labelDiv,interactive:true});stateLabels.push(lm);
-          lm.on("click",()=>openStateFeeds(st));
-        }
-        circle.bindTooltip(st.name+(st.coordsApprox?" (approx. position)":""),{direction:"top"});
-        circle.on("click",()=>openStateFeeds(st));
-        circle.on("mouseover",function(e){setGeoHover({...st,x:e.originalEvent.clientX,y:e.originalEvent.clientY});});
-        circle.on("mousemove",function(e){setGeoHover(prev=>prev?{...prev,x:e.originalEvent.clientX,y:e.originalEvent.clientY}:null);});
-        circle.on("mouseout",function(){setGeoHover(null);});
+      map.on("load",()=>{
+        map.addSource("pimsi-states",{type:"geojson",data:{type:"FeatureCollection",features:liveStates.map(st=>({type:"Feature",properties:{name:st.name,color:st.color,rs:st.rs},geometry:{type:"Point",coordinates:[st.lng,st.lat]}}))}});
+        map.addLayer({id:"pimsi-state-dots",type:"circle",source:"pimsi-states",paint:{"circle-radius":8,"circle-color":["get","color"],"circle-opacity":0.75,"circle-stroke-color":"#ffffff","circle-stroke-width":1.5}});
+        map.addLayer({id:"pimsi-state-labels",type:"symbol",source:"pimsi-states",minzoom:7,layout:{"text-field":["get","name"],"text-size":12,"text-offset":[0,1.2]},paint:{"text-color":"#0f172a","text-halo-color":"#ffffff","text-halo-width":2}});
+        map.on("click","pimsi-state-dots",e=>{const nm=e.features[0].properties.name;const st=liveStates.find(x=>x.name===nm);if(st)openStateFeeds(st);});
+        map.on("mouseenter","pimsi-state-dots",()=>map.getCanvas().style.cursor="pointer");
+        map.on("mouseleave","pimsi-state-dots",()=>map.getCanvas().style.cursor="");
       });
-      const syncLabels=()=>{const show=map.getZoom()>=7;stateLabels.forEach(m=>{if(show&&!map.hasLayer(m))m.addTo(map);if(!show&&map.hasLayer(m))map.removeLayer(m);});};
-      map.on("zoomend",syncLabels);syncLabels();
     },300);
   },[layer]);
 
