@@ -654,7 +654,7 @@ window.PIMSI_BACKEND={
   },
   normalizeUpload:function(r){
     var payload=r.payload||{};
-    return {id:r.id,backendId:r.id,ts:r.created_at,incident:r.category||"Field report",location:r.location_name||r.state||"—",country:r.country,state:r.state,needs:Array.isArray(payload.needs)?payload.needs:[],facility:payload.facility||"—",notes:r.notes||"",status:"synced",backendStatus:r.status,createdBy:r.created_by,organisationId:r.organisation_id,payload:payload};
+    return {id:r.id,backendId:r.id,ts:r.created_at,uploadedAt:payload.collected_at||null,syncedAt:r.created_at,severity:r.severity??payload.severity??null,incident:r.category||"Field report",location:r.location_name||r.state||"—",country:r.country,state:r.state,needs:Array.isArray(payload.needs)?payload.needs:[],facility:payload.facility||"—",notes:r.notes||"",status:"synced",backendStatus:r.status,createdBy:r.created_by,organisationId:r.organisation_id,payload:payload};
   },
   readUploads:function(){
     var backend=[];
@@ -2601,6 +2601,25 @@ function ApiStatusDot({error,loading,label,source}){
 }
 
 /* ── TOAST SYSTEM ── */
+
+function FieldUploadsTable({records,bright=false,maxHeight=230}){
+  const fmt=v=>{if(!v)return "—";const d=new Date(v);return isNaN(d)?"—":d.toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});};
+  const head={position:"sticky",top:0,zIndex:1,background:bright?"#dbeafe":"#1e3a5f",color:bright?"#0f172a":"#e2e8f0",textAlign:"left",padding:"9px",whiteSpace:"nowrap"};
+  const cell={padding:"9px",borderTop:"1px solid "+(bright?"#cbd5e1":"#26364f"),verticalAlign:"top"};
+  if(!records.length)return(<div style={{fontSize:13,color:bright?"#475569":"#94a3b8",padding:"8px 0"}}>No synced field uploads yet.</div>);
+  return(<div style={{maxHeight,overflow:"auto",border:"1px solid "+(bright?"#cbd5e1":"#334155"),borderRadius:10}}>
+    <table style={{width:"100%",minWidth:560,borderCollapse:"collapse",fontSize:13,color:bright?"#0f172a":"#e2e8f0"}}>
+      <thead><tr>{["Report","Location","Severity","Uploaded","Synced","Status"].map(h=><th key={h} style={head}>{h}</th>)}</tr></thead>
+      <tbody>{records.map(r=>{const uploaded=r.uploadedAt||r.payload?.collected_at||null;const synced=r.syncedAt||r.ts||null;const loc=[r.state,r.country].filter(Boolean).join(", ")||r.location||"—";const st=String(r.status||"synced").toLowerCase();return(<tr key={r.id}>
+        <td style={cell}><b>{r.incident||"Field report"}</b>{r.notes?<div style={{color:bright?"#475569":"#94a3b8",marginTop:3}}>{r.notes}</div>:null}</td>
+        <td style={cell}>{loc}</td><td style={{...cell,color:"#fbbf24",fontWeight:800}}>{r.severity??r.payload?.severity??"—"}</td>
+        <td style={{...cell,whiteSpace:"nowrap"}}>{fmt(uploaded)}</td><td style={{...cell,whiteSpace:"nowrap"}}>{fmt(synced)}</td>
+        <td style={{...cell,whiteSpace:"nowrap",color:st==="synced"?"#34d399":"#fbbf24",fontWeight:700}}>{st==="synced"?"✅ Synced":st==="queued"?"⏳ Queued":st}</td>
+      </tr>);})}</tbody>
+    </table>
+  </div>);
+}
+
 const ToastCtx=React.createContext({addToast:()=>{}});
 function useToast(){return React.useContext(ToastCtx);}
 
@@ -6221,13 +6240,9 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
 
       {/* FIELD UPLOADS — read-only for Analyst/Admin; Collect/Load is field-only */}
       <div style={{background:bright?"#fff":"#1e2c4a",border:"1px solid #06b6d444",borderRadius:8,padding:12,marginBottom:12}}>
-        <div style={{fontSize:14,color:"#06b6d4",letterSpacing:2,fontWeight:"bold",marginBottom:6}}>⬆ FIELD UPLOADS — READ ONLY · LIVE</div>
-        <div style={{fontSize:13,color:mutedC,lineHeight:1.6,marginBottom:8}}>Collect/Load is strictly for field workers and coordinators. Analyst/Admin do not collect or load here — uploaded/synced field records appear here read-only for analysis. Source: synced field reports.</div>
-        {uploadedFieldRecords.length===0?<div style={{fontSize:13,color:mutedC}}>No synced field uploads yet. A field coordinator must collect offline, then upload in PIMSI FieldSync → LOAD.</div>:
-        uploadedFieldRecords.slice(0,10).map(r=>(<div key={r.id} style={{border:`1px solid ${borderC}`,borderLeft:"2px solid #06b6d4",borderRadius:6,padding:"8px 10px",marginTop:8,fontSize:13,color:mutedC,lineHeight:1.6}}>
-          <b style={{color:bright?"#0f172a":"#e2e8f0"}}>{r.incident} — {r.location}</b> <span style={{color:"#10b981"}}>· SYNCED · READ ONLY</span><br/>
-          {r.id} · {r.ts?new Date(r.ts).toLocaleString():""}<br/>Needs: {(r.needs&&r.needs.length)?r.needs.join(", "):"—"} · Facility: {r.facility||"—"}{r.notes?<><br/>{r.notes}</>:null}
-        </div>))}
+        <div style={{fontSize:14,color:"#06b6d4",letterSpacing:2,fontWeight:"bold",marginBottom:6}}>⬆ FIELD UPLOADS · LIVE</div>
+        <FieldUploadsTable records={uploadedFieldRecords} bright={bright}/>
+        <div style={{fontSize:12,color:mutedC,marginTop:6}}>Uploaded = worker saved the report · Synced = PIMSI received it</div>
       </div>
 
       </>)}
@@ -7126,10 +7141,8 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
         <div style={{display:"flex",flexDirection:"column",borderRight:"1px solid #2b4066"}}>
           <div className="admin-section-hdr">⬡ NETWORK CHECK-IN FEED · LIVE</div>
           <div style={{borderBottom:"1px solid #2b4066",maxHeight:190,overflowY:"auto"}}>
-            <div className="admin-section-hdr" style={{color:"#06b6d4"}}>⬆ FIELD UPLOADS — READ ONLY · LIVE</div>
-            <div className="admin-feed-row"><span style={{color:"#94a3b8"}}>Collect/Load is field workers/coordinators only. Admin sees synced uploads here read-only.</span></div>
-            {uploadedFieldRecords.length===0?<div className="admin-feed-row"><span style={{color:"#64748b"}}>No synced field uploads yet.</span></div>:
-            uploadedFieldRecords.slice(0,10).map(r=>(<div key={r.id} className="admin-feed-row"><span style={{color:"#334155",flexShrink:0}}>{r.ts?new Date(r.ts).toLocaleTimeString():""}</span><span style={{color:"#06b6d4",flexShrink:0}}>[FIELD UPLOAD]</span><span style={{color:"#94a3b8"}}>{r.incident} — {r.location} · Needs: {(r.needs&&r.needs.length)?r.needs.join(", "):"—"} · Facility: {r.facility||"—"}{r.notes?" · "+r.notes:""}</span></div>))}
+            <div className="admin-section-hdr" style={{color:"#06b6d4"}}>⬆ FIELD UPLOADS · LIVE</div>
+            <div style={{padding:"0 10px 10px"}}><FieldUploadsTable records={uploadedFieldRecords} maxHeight={150}/></div>
           </div>
           <div style={{flex:1,overflowY:"auto"}}>
             {feed.map(e=>(<div key={e.id} className="admin-feed-row">
@@ -7253,9 +7266,8 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",letterSpacing:1}}>{e.ts} · [{e.type}] · LOCAL</div>
             <div style={{fontFamily:"Rajdhani,sans-serif",fontSize:16,color:"#e2e8f0",marginTop:5}}>{e.msg}</div>
           </div>))}
-          <div className="admin-section-hdr" style={{padding:"8px 0"}}>⬆ FIELDSYNC UPLOADS — READ ONLY · LIVE</div>
-          {uploadedFieldRecords.length===0?<div style={{color:"#64748b",fontFamily:"Share Tech Mono,monospace",fontSize:13}}>No synced field uploads yet.</div>:
-          uploadedFieldRecords.slice(0,10).map(r=>(<div key={r.id} className="admin-stat-card" style={{"--accent":"#06b6d4",color:"#cbd5e1",fontFamily:"Share Tech Mono,monospace",fontSize:13,lineHeight:1.7}}>{r.incident} — {r.location} · Needs: {(r.needs&&r.needs.length)?r.needs.join(", "):"—"} · Facility: {r.facility||"—"}</div>))}
+          <div className="admin-section-hdr" style={{padding:"8px 0"}}>⬆ FIELD UPLOADS · LIVE</div>
+          <FieldUploadsTable records={uploadedFieldRecords}/>
         </div>
       </div>)}
 
