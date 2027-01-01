@@ -6774,21 +6774,12 @@ function useAdminStats(isActive=true){
   },[isActive,refreshNodes,refreshTrends]);
   const velocity=trends?trends.last24:0;
   const velocityHistory=trends?trends.daily.map(d=>({time:d.label,val:d.reports})):[];
-  const feed=nodes.slice(0,50).map(n=>({
-    id:n.id,
-    ts:n.lastSync?new Date(n.lastSync).toLocaleTimeString().slice(0,5):"—",
-    type:n.status==="offline"||n.status==="never"?"ALERT":"SYNC",
-    msg:(n.status==="never"?"⚠ Never checked in — ":n.status==="offline"?"⚠ Offline — ":n.status==="delayed"?"Delayed — ":"Check-in — ")
-      +n.name+" · "+n.typeLabel
-      +(n.pending!=null?" · "+n.pending+" pending":"")
-      +(n.battery!=null?" · battery "+n.battery+"%":"")
-      +(n.lastError?" · "+n.lastError:""),
-    alert:n.status==="offline"||n.status==="never"||!!n.lastError}));
+  const feed=[]; /* check-in narration removed for launch (Murphy 2027-01-01); Network Status table carries clean status */
   const liveCount=nodes.filter(n=>n.status==="live").length;
   const delayedCount=nodes.filter(n=>n.status==="delayed").length;
   const offlineCount=nodes.filter(n=>n.status==="offline"||n.status==="never"||n.status==="disabled").length;
   const totalPending=nodes.reduce((a,n)=>a+(n.pending||0),0);
-  const pendingAlerts=feed.filter(f=>f.alert).length;
+  const pendingAlerts=nodes.filter(n=>n.status==="offline"||n.status==="never"||!!n.lastError).length;
   const seenAges=nodes.filter(n=>n.ageMin!=null).map(n=>n.ageMin);
   const worstSync=seenAges.length?Math.max(...seenAges):null;
   const refuelStatus=!nodes.length?"NO DEVICES YET":worstSync==null?"NOT SEEN YET":worstSync<15?"UP TO DATE":worstSync<360?"DELAYED":"OVERDUE";
@@ -7177,20 +7168,10 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
           </div>
         </div>
 
-        {/* G5 — Live Operations Feed */}
-        <div style={{display:"flex",flexDirection:"column",borderRight:"1px solid #2b4066"}}>
-          <div className="admin-section-hdr">⬡ NETWORK CHECK-IN FEED · LIVE</div>
-          <div style={{borderBottom:"1px solid #2b4066",maxHeight:190,overflowY:"auto"}}>
-            <div className="admin-section-hdr" style={{color:"#06b6d4"}}>⬆ FIELD UPLOADS · LIVE</div>
-            <div style={{padding:"0 10px 10px"}}><FieldUploadsTable records={uploadedFieldRecords} maxHeight={150}/></div>
-          </div>
-          <div style={{flex:1,overflowY:"auto"}}>
-            {feed.map(e=>(<div key={e.id} className="admin-feed-row">
-              <span style={{color:"#334155",flexShrink:0}}>{e.ts}</span>
-              <span style={{color:TYPE_COLORS[e.type]||TYPE_COLORS.DEFAULT,flexShrink:0,fontSize:13}}>[{e.type}]</span>
-              <span style={{color:e.alert?"#ef4444":"#94a3b8"}}>{e.msg}</span>
-            </div>))}
-          </div>
+        {/* Field Uploads — check-in narration removed for launch */}
+        <div style={{display:"flex",flexDirection:"column",borderRight:"1px solid #2b4066",overflow:"hidden"}}>
+          <div className="admin-section-hdr" style={{color:"#06b6d4"}}>⬆ FIELD UPLOADS · LIVE</div>
+          <div style={{flex:1,overflowY:"auto",padding:"0 10px 10px"}}><FieldUploadsTable records={uploadedFieldRecords}/></div>
         </div>
 
         {/* Right panel: G2 + G6 + Mesh node table */}
