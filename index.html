@@ -1299,6 +1299,7 @@ window.PIMSI_BACKEND={
   heartbeat:async function(status){var db=this.requireDb();var me=await this.requireApproved();var r=await db.from("profile_presence").upsert({user_id:me.id,status:status||"online",last_seen_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:"user_id"});if(r.error)throw this.storageError(r.error);return true;},
   /* Live nodes: device heartbeat (no GPS), org hubs, data sources.
      Status is derived from heartbeat age — never stored or faked. */
+  cleanNodeError:function(m){if(!m)return null;var t=String(m);if(/unexpected token|not valid|json|timeout|timed out|429|http|fetch|network|signal/i.test(t))return "Delayed — source unavailable, retrying automatically.";return "Delayed — temporarily unavailable, retrying automatically.";},
   nodeError:function(e){var m=(e&&e.message)||String(e||"Nodes unavailable.");if(/pimsi_nodes|pimsi_node_heartbeat|pimsi_node_touch|schema cache|does not exist/i.test(m))return new Error("Live network view is not available yet. Please try again later.");return e instanceof Error?e:new Error(m);},
   deviceNodeKey:function(){try{var k=localStorage.getItem("pimsi_device_node_key");if(!k){k=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);localStorage.setItem("pimsi_device_node_key",k);}return k;}catch(e){return "dev-session-"+Math.random().toString(36).slice(2,12);}},
   nodeHeartbeat:async function(meta){
@@ -1328,7 +1329,7 @@ window.PIMSI_BACKEND={
       sourceKey:n.source_key||null,country:n.country||null,state:n.state||null,
       lat:n.latitude==null?null:Number(n.latitude),lng:n.longitude==null?null:Number(n.longitude),
       enabled:!!n.enabled,status:status,lastSync:seen,ageMin:ageMin,
-      lastSuccessAt:n.last_success_at||null,lastError:n.last_error||null,
+      lastSuccessAt:n.last_success_at||null,lastError:this.cleanNodeError(n.last_error),
       pending:n.pending_records==null?null:Number(n.pending_records),
       battery:n.battery_pct==null?null:Number(n.battery_pct),
       network:n.network_type||null,platform:n.platform||null,appVersion:n.app_version||null,
@@ -7208,26 +7209,27 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
               {nodesOwner?" Showing all organisations.":" Showing your organisation and data sources only."}
             </div>
             {(nodesError||nodeActionError)&&<div style={{padding:"8px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",lineHeight:1.6}}>⚠ {nodeActionError||nodesError}</div>}
-            <div style={{overflow:"auto",flex:1,padding:"0 8px 8px"}}>
+            <div style={{padding:"4px 12px 0",fontFamily:"Share Tech Mono,monospace",fontSize:11,color:"#64748b"}}>↔ Scroll sideways if needed · ↕ scroll for more</div>
+            <div style={{overflow:"auto",flex:1,padding:"0 6px 8px",WebkitOverflowScrolling:"touch"}}>
               {nodesLoading&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8"}}>Loading network status…</div>}
               {!nodesLoading&&!nodesError&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8",lineHeight:1.7}}>Nothing here yet. Sign in on a device and it will check in automatically, or add an organisation hub below.</div>}
-              {nodes.length>0&&<table style={{width:"100%",minWidth:620,borderCollapse:"collapse",fontSize:12.5,color:"#e2e8f0",fontFamily:"Share Tech Mono,monospace"}}>
-                <thead><tr>{["Name","Type","Organisation","Battery","Waiting","Last Seen","Status"].map(h=><th key={h} style={{position:"sticky",top:0,zIndex:1,background:"#1e3a5f",color:"#e2e8f0",textAlign:"left",padding:"8px",whiteSpace:"nowrap"}}>{h}</th>)}</tr></thead>
+              {nodes.length>0&&<table style={{width:"100%",minWidth:340,tableLayout:"fixed",borderCollapse:"collapse",fontSize:11.5,color:"#e2e8f0",fontFamily:"Share Tech Mono,monospace"}}><colgroup>{[27,13,18,9,10,11,12].map((w,i)=><col key={i} style={{width:w+"%"}}/>)}</colgroup>
+                <thead><tr>{["Name","Type","Organisation","Battery","Waiting","Last Seen","Status"].map(h=><th key={h} style={{position:"sticky",top:0,zIndex:1,background:"#1e3a5f",color:"#e2e8f0",textAlign:"left",padding:"6px 4px",whiteSpace:"normal",overflowWrap:"anywhere",lineHeight:1.25}}>{h}</th>)}</tr></thead>
                 <tbody>{nodes.map(n=>{
                   const sc=n.status==="live"?"#10b981":n.status==="delayed"?"#eab308":n.status==="offline"?"#ef4444":"#64748b";
                   const sync=n.ageMin==null?"not seen yet":n.ageMin<1?"now":n.ageMin<60?Math.round(n.ageMin)+"m ago":n.ageMin<1440?Math.round(n.ageMin/60)+"h ago":Math.round(n.ageMin/1440)+"d ago";
-                  const cell={padding:"8px",borderTop:"1px solid #26364f",verticalAlign:"top"};
+                  const cell={padding:"6px 4px",borderTop:"1px solid #26364f",verticalAlign:"top",overflowWrap:"anywhere",wordBreak:"break-word",lineHeight:1.35};
                   return(<tr key={n.id}>
-                    <td style={cell}><b>{n.name}</b>{(n.country||n.state)&&<div style={{color:"#64748b"}}>{[n.state,n.country].filter(Boolean).join(", ")}</div>}{n.network&&<div style={{color:"#64748b"}}>{n.network}</div>}{n.lastError&&<div style={{color:"#f87171"}}>{n.lastError}</div>}
+                    <td style={cell}><b>{n.name}</b>{(n.country||n.state)&&<div style={{color:"#64748b"}}>{[n.state,n.country].filter(Boolean).join(", ")}</div>}{n.network&&<div style={{color:"#64748b"}}>{n.network}</div>}{n.lastError&&<div style={{color:"#fbbf24"}}>{n.lastError}</div>}
                       {n.type==="org_hub"&&n.enabled&&<button className="admin-btn" style={{marginTop:5,padding:"2px 7px"}} disabled={!!nodeBusy} onClick={()=>nodeAction("touch-"+n.id,()=>window.PIMSI_BACKEND.touchNode(n.id))}>{nodeBusy==="touch-"+n.id?"…":"♥ CHECK IN"}</button>}
                       {(n.type==="org_hub"||nodesOwner)&&<button className="admin-btn" style={{marginTop:5,marginLeft:6,padding:"2px 7px"}} disabled={!!nodeBusy} onClick={()=>nodeAction("toggle-"+n.id,()=>window.PIMSI_BACKEND.setNodeEnabled(n.id,!n.enabled))}>{n.enabled?"DISABLE":"ENABLE"}</button>}
                     </td>
-                    <td style={{...cell,color:"#3b82f6",fontWeight:"bold",whiteSpace:"nowrap"}}>{n.typeLabel}</td>
+                    <td style={{...cell,color:"#3b82f6",fontWeight:"bold"}}>{n.typeLabel}</td>
                     <td style={cell}>{n.organisationName||"—"}</td>
                     <td style={{...cell,color:n.battery==null?"#64748b":n.battery<20?"#ef4444":n.battery<50?"#eab308":"#10b981"}}>{n.battery==null?"—":n.battery+"%"}</td>
                     <td style={{...cell,color:n.pending>0?"#eab308":"#64748b"}}>{n.pending==null?"—":n.pending}</td>
-                    <td style={{...cell,whiteSpace:"nowrap",color:n.ageMin==null||n.ageMin>360?"#ef4444":n.ageMin>15?"#eab308":"#10b981"}}>{sync}</td>
-                    <td style={{...cell,color:sc,fontWeight:"bold",whiteSpace:"nowrap"}}>{n.status==="live"?"Online":n.status==="never"?"Not seen yet":n.status.charAt(0).toUpperCase()+n.status.slice(1)}</td>
+                    <td style={{...cell,color:n.ageMin==null||n.ageMin>360?"#ef4444":n.ageMin>15?"#eab308":"#10b981"}}>{sync}</td>
+                    <td style={{...cell,color:sc,fontWeight:"bold"}}>{n.status==="live"?"Online":n.status==="never"?"Not seen yet":n.status.charAt(0).toUpperCase()+n.status.slice(1)}</td>
                   </tr>);})}</tbody>
               </table>}
             </div>
