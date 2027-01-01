@@ -1545,10 +1545,11 @@ window.PIMSI_BACKEND={
     }catch(e){await this.removeUpload(up&&up.path);await this.removeUpload(vup&&vup.path);throw e;}
   },
   normalizeThreadPost:function(post,ctx){
+    var self=this;
     var author=ctx.profiles[post.author_id]||{};
     var comments=(ctx.comments||[]).filter(function(c){return c.post_id===post.id;}).map(function(c){
       var ca=ctx.profiles[c.author_id]||{};
-      return {id:c.id,authorId:c.author_id,n:ca.full_name||ca.email||"Member",m:c.body,ts:new Date(c.created_at).getTime(),reactions:this.reactionSummary((ctx.commentReactions||[]).filter(function(x){return x.comment_id===c.id;}),ctx.meId)};
+      return {id:c.id,authorId:c.author_id,n:ca.full_name||ca.email||"Member",m:c.body,ts:new Date(c.created_at).getTime(),reactions:self.reactionSummary((ctx.commentReactions||[]).filter(function(x){return x.comment_id===c.id;}),ctx.meId)};
     });
     return {id:post.id,postId:post.id,entryId:"post:"+post.id,channelKey:post.channel_key,authorId:post.author_id,
       av:post.author_id===ctx.meId?"ME":this.initials(author.full_name,author.email),
@@ -5748,7 +5749,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
       setBackendContacts(contacts);setChatBackendError("");
       setActiveDM(prev=>prev?(contacts.find(c=>c.id===prev.id)||prev):prev);
       return contacts;
-    }catch(e){setChatBackendError(e.message||"Chat is not available yet. Please try again later.");return [];}
+    }catch(e){setChatBackendError(/is not a function|Cannot read|TypeError|ReferenceError|undefined/i.test(e.message||"")?"Chat is not available yet. Please try again later.":(e.message||"Chat is not available yet. Please try again later."));return [];}
   },[]);
   const refreshThread=useCallback(async(channelId)=>{
     try{
@@ -5757,7 +5758,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
       window.PIMSI_BACKEND.fetchThreadUnreadCounts().then(setThreadUnread).catch(()=>{});
       setThreadBackendError("");
       return posts;
-    }catch(e){setThreadBackendError(e.message||"Thread is not available yet. Please try again later.");return [];}
+    }catch(e){setThreadBackendError(/is not a function|Cannot read|TypeError|ReferenceError|undefined/i.test(e.message||"")?"Thread is not available yet. Please try again later.":(e.message||"Thread is not available yet. Please try again later."));return [];}
   },[activeThreadId]);
   const refreshDM=useCallback(async(contact)=>{
     if(!contact)return;
@@ -5765,7 +5766,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
       const result=await window.PIMSI_BACKEND.fetchMessages(contact.id);
       setDmHistory(prev=>({...prev,[contact.id]:result.messages}));
       setChatBackendError("");
-    }catch(e){setChatBackendError(e.message||"Chat is not available yet. Please try again later.");}
+    }catch(e){setChatBackendError(/is not a function|Cannot read|TypeError|ReferenceError|undefined/i.test(e.message||"")?"Chat is not available yet. Please try again later.":(e.message||"Chat is not available yet. Please try again later."));}
   },[]);
   useEffect(()=>{refreshDirectory();},[refreshDirectory]);
   useEffect(()=>{refreshThread(activeThreadId);},[activeThreadId,refreshThread]);
