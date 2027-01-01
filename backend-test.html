@@ -7118,11 +7118,10 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   return(<div className="admin-viewport">
     {/* Header */}
     <div style={{padding:"10px 18px",borderBottom:"1px solid #1e293b",display:"flex",justifyContent:"space-between",alignItems:"center",background:"#1e2c4add",backdropFilter:"blur(10px)",flexShrink:0,flexWrap:"wrap",gap:8}}>
-      <div style={{display:"flex",alignItems:"center",gap:14}}>
+      <div style={{display:"flex",alignItems:"center",gap:14,flexWrap:"wrap",minWidth:0}}>
         <div style={{fontFamily:"Orbitron,monospace",fontSize:20,fontWeight:900,color:cmdColor,letterSpacing:2,textShadow:`0 0 20px ${cmdColor}55`}}>⬡ PIMSI COMMAND</div>
         <div style={{width:1,height:20,background:"#1e293b"}}/>
         <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8"}}>ADMIN · {user?.name||user?.email||"OPERATOR"}</div>
-        <span style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#eab308",background:"#eab30814",border:"1px solid #eab30844",borderRadius:3,padding:"2px 8px",fontWeight:"bold"}}>LIVE INPUT · VALIDATION IN PROGRESS Rs</span>
         {continent&&country&&(<div style={{display:"flex",alignItems:"center",gap:6,minWidth:0}} aria-label="Admin location">
           <select aria-label="Continent" title="Continent" value={continent.id} onChange={e=>{const ct=CONTINENTS.find(x=>x.id===e.target.value);if(!ct||!onLocationChange)return;const c=(COUNTRIES[ct.id]||[])[0];if(!c)return;const sts=getStates(c.name);onLocationChange(ct,c,sts[0]||null);}} style={{...adminSelectBase,background:"#1e3a5f",border:"1px solid #60a5fa",color:"#bfdbfe",flex:"0 1 150px",maxWidth:150}}>{CONTINENTS.map(ct=>(<option key={ct.id} value={ct.id} style={{background:"#1e3a5f",color:"#bfdbfe",fontWeight:700}}>{ct.emoji} {ct.name}</option>))}</select>
           <select aria-label="Country" title="Country" value={country.name} onChange={e=>{const c=adminCountryOptions.find(x=>x.name===e.target.value);if(!c||!onLocationChange)return;const sts=getStates(c.name);onLocationChange(continent,c,sts[0]||null);}} style={{...adminSelectBase,background:"#134e4a",border:"1px solid #2dd4bf",color:adminRiskColor(country.rs??0),flex:"0 1 140px",maxWidth:140}}>{adminCountryOptions.map(c=>(<option key={c.name} value={c.name} style={{background:"#134e4a",color:adminRiskColor(c.rs??0),fontWeight:700}}>{c.name}</option>))}</select>
@@ -7130,6 +7129,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
         </div>)}
         <span className={`refuel-badge ${refuelClass}`}>NETWORK: {refuelStatus}</span>
         {pendingAlerts>0&&<span style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#ef4444",background:"#ef444420",border:"1px solid #ef444444",borderRadius:3,padding:"2px 8px",animation:"blink 1.5s infinite"}}>⚠ {pendingAlerts} ALERTS</span>}
+        <span title="Field reports in the last 24 hours" style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#93c5fd",background:"#3b82f614",border:"1px solid #3b82f644",borderRadius:3,padding:"2px 8px",fontWeight:"bold",whiteSpace:"nowrap"}}>◌ FIELD-REPORT VELOCITY · LIVE&nbsp; <b style={{color:"#fff",fontSize:14}}>{velocity.toLocaleString()}</b> reports / 24h <span style={{color:velocityHistory.length>=2&&velocityHistory[velocityHistory.length-1].val>velocityHistory[velocityHistory.length-2].val?"#10b981":"#ef4444"}}>{velocityHistory.length>=2?(velocityHistory[velocityHistory.length-1].val>velocityHistory[velocityHistory.length-2].val?"↑":"↓"):""}</span></span>
       </div>
       <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",justifyContent:"flex-end"}}>
         {tabs.map(([id,lbl])=>(<button key={id} className={`admin-btn${adminTab===id?" admin-btn-primary":""}`} onClick={()=>setAdminTab(id)}>{lbl}</button>))}
@@ -7155,12 +7155,12 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
 
     {/* Body */}
     <div style={{flex:1,overflow:"hidden",display:"flex",flexDirection:"column"}}>
-      {adminTab==="overview"&&!isPhone&&(<div className="admin-overview-grid" style={{flex:1,overflow:"hidden",display:"grid",gridTemplateColumns:"1fr 1fr 340px",gap:0}}>
+      {adminTab==="overview"&&!isPhone&&(<div className="admin-overview-grid" style={{flex:1,overflow:"hidden",display:"grid",gridTemplateColumns:"minmax(0,0.8fr) minmax(0,1fr) 420px",gap:0}}>
 
         {/* G4 — Mesh Node Map */}
         <div style={{display:"flex",flexDirection:"column",borderRight:"1px solid #2b4066"}}>
           <div className="admin-section-hdr">◈ NETWORK MAP · LIVE <button className="admin-btn" onClick={refreshNodes}>↻ REFRESH</button> <button className="admin-btn" onClick={()=>setAdminTab("activity")}>◎ ORG ACTIVITY</button></div>
-          <div id="admin-mesh-map" style={{flex:"0 0 62%",minHeight:240}}/>
+          <div id="admin-mesh-map" style={{flex:"0 0 50%",minHeight:200}}/>
           <div style={{flex:1,padding:"12px 14px",fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.8,borderTop:"1px solid #2b4066"}}>
             <b style={{color:"#e2e8f0"}}>NETWORK SUMMARY</b><br/>
             <span style={{color:"#10b981"}}>● {liveCount} live</span> · <span style={{color:"#eab308"}}>● {delayedCount} delayed</span> · <span style={{color:"#ef4444"}}>● {offlineCount} offline / not seen yet</span><br/>
@@ -7176,18 +7176,11 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
 
         {/* Right panel: G2 + G6 + Mesh node table */}
         <div style={{display:"flex",flexDirection:"column",overflow:"hidden"}}>
-          {/* G2 velocity */}
-          <div style={{padding:"14px 16px",borderBottom:"1px solid #2b4066"}}>
-            <div className="admin-section-hdr" style={{padding:"0 0 8px"}}>◌ FIELD-REPORT VELOCITY · LIVE</div>
-            <VelocityChart/>
-          </div>
           {/* Live node health — devices / org hubs / data sources */}
           <div style={{flex:1,overflow:"hidden",display:"flex",flexDirection:"column"}}>
             <div className="admin-section-hdr">◌ NETWORK STATUS · LIVE</div>
             <div style={{padding:"8px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8",lineHeight:1.6,borderBottom:"1px solid #24365a"}}>
-              Devices check in every minute while signed in, showing battery, network and reports waiting to send. No location is collected here.
-              Organisation hubs check in when updated below, and data sources show their latest live status.
-              {nodesOwner?" Showing all organisations.":" Showing your organisation and data sources only."}
+              Live device, hub and data-source status. No location is collected here.
             </div>
             {(nodesError||nodeActionError)&&<div style={{padding:"8px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",lineHeight:1.6}}>⚠ {nodeActionError||nodesError}</div>}
             <div style={{padding:"4px 12px 0",fontFamily:"Share Tech Mono,monospace",fontSize:11,color:"#64748b"}}>↔ Scroll sideways if needed · ↕ scroll for more</div>
