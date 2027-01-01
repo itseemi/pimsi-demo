@@ -528,6 +528,26 @@ body.dark [style*="color:#1e293b"],body.dark [style*="color: #1e293b"],body.dark
 .admin-viewport [style*="color:#475569"],.admin-viewport [style*="color: #475569"],
 .admin-viewport [style*="color:#64748b"],.admin-viewport [style*="color: #64748b"]{color:#cbd5e1!important}
 .admin-viewport [style*="color:#94a3b8"],.admin-viewport [style*="color: #94a3b8"]{color:#e2e8f0!important}
+
+/* Ops Ecosystem visibility (Murphy 2027-01-01): Chat + PRX + Talent bigger,
+   bolder, brighter. Layout/blueprint untouched. */
+.ops-ecosystem{font-size:16px;font-weight:700;filter:brightness(1.07) contrast(1.06) saturate(1.05)}
+.ops-ecosystem button,.ops-ecosystem input,.ops-ecosystem select,.ops-ecosystem textarea{font-size:16px!important;font-weight:800!important;line-height:1.45!important}
+.ops-ecosystem [style*="font-size:12px"],.ops-ecosystem [style*="font-size: 12px"],
+.ops-ecosystem [style*="font-size:13px"],.ops-ecosystem [style*="font-size: 13px"]{font-size:15.5px!important;line-height:1.55!important;font-weight:700!important}
+.ops-ecosystem [style*="font-size:14px"],.ops-ecosystem [style*="font-size: 14px"]{font-size:16.5px!important;line-height:1.55!important;font-weight:700!important}
+.ops-ecosystem [style*="font-size:15px"],.ops-ecosystem [style*="font-size: 15px"]{font-size:17px!important;line-height:1.55!important;font-weight:700!important}
+.ops-ecosystem [style*="color:#334155"],.ops-ecosystem [style*="color: #334155"],
+.ops-ecosystem [style*="color:#475569"],.ops-ecosystem [style*="color: #475569"],
+.ops-ecosystem [style*="color:#64748b"],.ops-ecosystem [style*="color: #64748b"]{color:#cbd5e1!important}
+.ops-ecosystem [style*="color:#94a3b8"],.ops-ecosystem [style*="color: #94a3b8"]{color:#e2e8f0!important}
+.theme-bright .ops-ecosystem{filter:none}
+.theme-bright .ops-ecosystem [style*="color:#334155"],.theme-bright .ops-ecosystem [style*="color: #334155"],
+.theme-bright .ops-ecosystem [style*="color:#475569"],.theme-bright .ops-ecosystem [style*="color: #475569"],
+.theme-bright .ops-ecosystem [style*="color:#64748b"],.theme-bright .ops-ecosystem [style*="color: #64748b"],
+.theme-bright .ops-ecosystem [style*="color:#94a3b8"],.theme-bright .ops-ecosystem [style*="color: #94a3b8"]{color:#1e293b!important}
+/* Thread composer lifted a little (Murphy 2027-01-01) */
+.thread-composer{transform:translateY(-8px);margin-bottom:8px;position:relative;z-index:2}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -6302,7 +6322,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
   };
 
   /* ── ECOSYSTEM LAYER ── */
-  const renderEco=()=>(<div style={{height:"100%",display:"flex",flexDirection:"column",fontFamily:"Share Tech Mono,monospace"}}>
+  const renderEco=()=>(<div className="ops-ecosystem" style={{height:"100%",display:"flex",flexDirection:"column",fontFamily:"Share Tech Mono,monospace"}}>
     <div style={{display:"flex",borderBottom:`1px solid #2b4066`,background:bright?"#f0f4ff":"#1e2c4a",flexShrink:0}}>
       {(emergencyMode?[["chat","CHAT","#8b5cf6","Thread & DM",notifications.filter(n=>(n.type==="chat"||n.type==="thread")&&!n.read).length]]:[["chat","CHAT","#8b5cf6","Thread & DM",notifications.filter(n=>(n.type==="chat"||n.type==="thread")&&!n.read).length],["talent","TALENT","#3b82f6","Experts & Jobs",0],["markets","PRX","#10b981","Resource Exchange",0]]).map(([id,lbl,col,sub,badge])=>(<button key={id} onClick={()=>setEcoTab(id)} style={{flex:1,padding:"12px 8px",border:"none",cursor:"pointer",position:"relative",background:ecoTab===id?`${col}0a`:"transparent",color:ecoTab===id?col:mutedC,borderBottom:ecoTab===id?`2px solid ${col}`:"2px solid transparent",fontFamily:"Share Tech Mono,monospace",transition:"all .2s"}}>
         <div style={{fontSize:14,fontWeight:"bold",letterSpacing:2}}>{lbl}{badge>0&&<span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",marginLeft:6,background:"#ef4444",color:"#fff",borderRadius:10,width:16,height:16,fontSize:13,fontWeight:"bold",animation:"badgePulse 1.5s infinite"}}>{badge}</span>}</div>
@@ -6386,7 +6406,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
                 </div>
               </div>))}
             </div>
-            <div style={{padding:"10px 16px",borderTop:`1px solid #2b4066`,background:bright?"#f0f4ff":"#06080d",flexShrink:0}}>
+            <div className="thread-composer" style={{padding:"10px 16px",borderTop:`1px solid #2b4066`,background:bright?"#f0f4ff":"#06080d",flexShrink:0}}>
               {threadFile&&(<div style={{marginBottom:6}}><span className="file-badge">📎 {threadFile.name} <button onClick={()=>setThreadFile(null)} style={{background:"none",border:"none",cursor:"pointer",color:"#ef4444",fontSize:14,padding:0,marginLeft:4}}>×</button></span></div>)}
               <div style={{display:"flex",gap:6,alignItems:"center"}}>
                 <input type="file" ref={threadFileRef} style={{display:"none"}} onChange={e=>setThreadFile(e.target.files[0]||null)}/>
