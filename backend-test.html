@@ -1294,7 +1294,7 @@ window.PIMSI_BACKEND={
       :ageMin<=Math.max(3,intervalMin*2)?"live"
       :ageMin<=Math.max(15,intervalMin*6)?"delayed":"offline";
     return {id:n.id,shortId:String(n.id).slice(0,8),type:n.node_type,
-      typeLabel:{device:"DEVICE",org_hub:"ORG HUB",data_source:"DATA SOURCE"}[n.node_type]||n.node_type,
+      typeLabel:{device:"DEVICE",org_hub:"HUB",data_source:"DATA SOURCE"}[n.node_type]||n.node_type,
       name:n.name,organisationId:n.organisation_id||null,ownerProfileId:n.owner_profile_id||null,
       sourceKey:n.source_key||null,country:n.country||null,state:n.state||null,
       lat:n.latitude==null?null:Number(n.latitude),lng:n.longitude==null?null:Number(n.longitude),
@@ -6756,8 +6756,8 @@ function useAdminStats(isActive=true){
   const pendingAlerts=feed.filter(f=>f.alert).length;
   const seenAges=nodes.filter(n=>n.ageMin!=null).map(n=>n.ageMin);
   const worstSync=seenAges.length?Math.max(...seenAges):null;
-  const refuelStatus=!nodes.length?"NO NODES":worstSync==null?"NEVER SEEN":worstSync<15?"SYNCED":worstSync<360?"STALE":"OVERDUE";
-  const refuelClass=refuelStatus==="SYNCED"?"refuel-synced":refuelStatus==="STALE"?"refuel-stale":"refuel-overdue";
+  const refuelStatus=!nodes.length?"NO DEVICES YET":worstSync==null?"NOT SEEN YET":worstSync<15?"UP TO DATE":worstSync<360?"DELAYED":"OVERDUE";
+  const refuelClass=refuelStatus==="UP TO DATE"?"refuel-synced":refuelStatus==="DELAYED"?"refuel-stale":"refuel-overdue";
   return{velocity,velocityHistory,trends,trendsError,refreshTrends,nodes,feed,nodesLoading,nodesError,nodesOwner,refreshNodes,
     liveCount,delayedCount,offlineCount,totalPending,pendingAlerts,
     refuelStatus,refuelClass};
@@ -7102,7 +7102,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
           <select aria-label="Country" title="Country" value={country.name} onChange={e=>{const c=adminCountryOptions.find(x=>x.name===e.target.value);if(!c||!onLocationChange)return;const sts=getStates(c.name);onLocationChange(continent,c,sts[0]||null);}} style={{...adminSelectBase,background:"#134e4a",border:"1px solid #2dd4bf",color:adminRiskColor(country.rs??0),flex:"0 1 140px",maxWidth:140}}>{adminCountryOptions.map(c=>(<option key={c.name} value={c.name} style={{background:"#134e4a",color:adminRiskColor(c.rs??0),fontWeight:700}}>{c.name}</option>))}</select>
           <select aria-label="State" title="State" value={initialState?.name||adminStateOptions[0]?.name||""} onChange={e=>{const st=adminStateOptions.find(x=>x.name===e.target.value);if(onLocationChange)onLocationChange(continent,country,st||null);}} style={{...adminSelectBase,background:"#312e81",border:"1px solid #a78bfa",color:adminRiskColor((adminStateOptions.find(x=>x.name===initialState?.name)||adminStateOptions[0])?.rs??0),flex:"0 1 140px",maxWidth:140}}>{adminStateOptions.map(st=>(<option key={st.name} value={st.name} style={{background:"#312e81",color:adminRiskColor(st.rs??0),fontWeight:700}}>{st.name}</option>))}</select>
         </div>)}
-        <span className={`refuel-badge ${refuelClass}`}>NODE SYNC: {refuelStatus}</span>
+        <span className={`refuel-badge ${refuelClass}`}>NETWORK: {refuelStatus}</span>
         {pendingAlerts>0&&<span style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#ef4444",background:"#ef444420",border:"1px solid #ef444444",borderRadius:3,padding:"2px 8px",animation:"blink 1.5s infinite"}}>⚠ {pendingAlerts} ALERTS</span>}
       </div>
       <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",justifyContent:"flex-end"}}>
@@ -7116,8 +7116,8 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
     {isPhone&&(<div className="emergency-panel" style={{flexShrink:0,background:"#2a1a12",borderBottom:"1px solid #f9731655",padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",color:"#fed7aa"}}><b>📱 PHONE EMERGENCY MODE — ADMIN</b><br/>Alerts and acknowledge danger alerts here. Close Admin for Critical board and chat. Use a laptop for overview, users, org approvals, billing and audit.</div>)}
     {!isPhone&&(<div className="admin-stat-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12,padding:"14px 18px",flexShrink:0,borderBottom:"1px solid #2b4066"}}>
       {[
-        {lbl:"FIELD REPORTS · 24H",val:velocity.toLocaleString(),unit:trendsError?"service error":trends?trends.totalReports+" records / 90d · mesh "+trends.mesh.live+" live":"loading…",accent:cmdColor},
-        {lbl:"NODES · LIVE",val:`${liveCount} LIVE / ${nodes.length}`,unit:nodesError?"service error — see network board":`${delayedCount} delayed · ${offlineCount} offline/never${nodesOwner?" · owner: all orgs":" · your org + data sources"}`,accent:"#10b981"},
+        {lbl:"FIELD REPORTS · 24H",val:velocity.toLocaleString(),unit:trendsError?"temporarily unavailable":trends?trends.totalReports+" records in 90 days · "+trends.mesh.live+" connections live":"loading…",accent:cmdColor},
+        {lbl:"NETWORK · LIVE",val:`${liveCount} LIVE / ${nodes.length}`,unit:nodesError?"temporarily unavailable — see Network Status":`${delayedCount} delayed · ${offlineCount} offline or not seen yet${nodesOwner?" · all organisations":" · your organisation and data sources"}`,accent:"#10b981"},
         {lbl:"PENDING RECORDS",val:totalPending.toLocaleString(),unit:"reported by device check-ins",accent:"#eab308"},
         {lbl:"ORG APPROVALS",val:orgQueue.filter(o=>o.status==="PENDING").length,unit:`pending · ${backendAlerts.filter(a=>a.status==="ACTIVE").length+dangerAlerts.filter(a=>a.status!=="ACKNOWLEDGED").length} open danger alert(s)`,accent:"#8b5cf6"},
       ].map(({lbl,val,unit,accent})=>(<div key={lbl} className="admin-stat-card" style={{"--accent":accent}}>
@@ -7133,7 +7133,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
 
         {/* G4 — Mesh Node Map */}
         <div style={{display:"flex",flexDirection:"column",borderRight:"1px solid #2b4066"}}>
-          <div className="admin-section-hdr">◈ NODE MAP · LIVE <button className="admin-btn" onClick={refreshNodes}>↻ REFRESH</button> <button className="admin-btn" onClick={()=>setAdminTab("activity")}>◎ ORG ACTIVITY</button></div>
+          <div className="admin-section-hdr">◈ NETWORK MAP · LIVE <button className="admin-btn" onClick={refreshNodes}>↻ REFRESH</button> <button className="admin-btn" onClick={()=>setAdminTab("activity")}>◎ ORG ACTIVITY</button></div>
           <div id="admin-mesh-map" style={{flex:1,minHeight:0}}/>
         </div>
 
@@ -7162,23 +7162,23 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
           </div>
           {/* Live node health — devices / org hubs / data sources */}
           <div style={{flex:1,overflow:"hidden",display:"flex",flexDirection:"column"}}>
-            <div className="admin-section-hdr">◌ NODE STATUS · LIVE</div>
+            <div className="admin-section-hdr">◌ NETWORK STATUS · LIVE</div>
             <div style={{padding:"8px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8",lineHeight:1.6,borderBottom:"1px solid #24365a"}}>
-              Device nodes heartbeat every 60s while signed in (pending/battery/network, no GPS).
-              Org hubs heartbeat when touched below. Data sources follow real feed cache/runs.
-              {nodesOwner?" Owner view: all organisations.":" Your organisation + data sources only."}
+              Devices check in every minute while signed in, showing battery, network and reports waiting to send. No location is collected here.
+              Organisation hubs check in when updated below, and data sources show their latest live status.
+              {nodesOwner?" Showing all organisations.":" Showing your organisation and data sources only."}
             </div>
             {(nodesError||nodeActionError)&&<div style={{padding:"8px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",lineHeight:1.6}}>⚠ {nodeActionError||nodesError}</div>}
             <div style={{overflowX:"auto",overflowY:"auto",flex:1}}>
               <div style={{padding:"0 4px"}}>
                 <div className="admin-mesh-row" style={{color:"#334155",fontSize:13,fontFamily:"Share Tech Mono,monospace",letterSpacing:1}}>
-                  <span>TYPE</span><span>NAME</span><span>STATUS</span><span>BATTERY</span><span>PENDING</span><span>SYNC</span>
+                  <span>TYPE</span><span>NAME</span><span>STATUS</span><span>BATTERY</span><span>WAITING</span><span>LAST SEEN</span>
                 </div>
-                {nodesLoading&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8"}}>Loading live nodes…</div>}
-                {!nodesLoading&&!nodesError&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8",lineHeight:1.7}}>No nodes yet. Sign in on a device (it checks in automatically) or register an org hub below. Nothing is invented.</div>}
+                {nodesLoading&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8"}}>Loading network status…</div>}
+                {!nodesLoading&&!nodesError&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8",lineHeight:1.7}}>Nothing here yet. Sign in on a device and it will check in automatically, or add an organisation hub below.</div>}
                 {nodes.map(n=>{
                   const sc=n.status==="live"?"#10b981":n.status==="delayed"?"#eab308":n.status==="offline"?"#ef4444":"#64748b";
-                  const sync=n.ageMin==null?"never":n.ageMin<1?"now":n.ageMin<60?Math.round(n.ageMin)+"m ago":n.ageMin<1440?Math.round(n.ageMin/60)+"h ago":Math.round(n.ageMin/1440)+"d ago";
+                  const sync=n.ageMin==null?"not seen yet":n.ageMin<1?"now":n.ageMin<60?Math.round(n.ageMin)+"m ago":n.ageMin<1440?Math.round(n.ageMin/60)+"h ago":Math.round(n.ageMin/1440)+"d ago";
                   return(<div key={n.id} className="admin-mesh-row" style={{fontFamily:"Share Tech Mono,monospace",color:"#94a3b8"}}>
                     <span style={{color:"#3b82f6",fontWeight:"bold",fontSize:11}}>{n.typeLabel}</span>
                     <span style={{color:"#e2e8f0",fontSize:13}}>{n.name}
@@ -7197,7 +7197,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
               </div>
             </div>
             <div style={{padding:"10px 12px",borderTop:"1px solid #24365a"}}>
-              <div className="admin-section-hdr" style={{padding:"0 0 8px"}}>＋ REGISTER ORG HUB</div>
+              <div className="admin-section-hdr" style={{padding:"0 0 8px"}}>＋ ADD ORGANISATION HUB</div>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
                 {[["name","Hub name *"],["country","Country"],["state","State"],["latitude","Latitude (optional)"],["longitude","Longitude (optional)"]].map(([k,label])=>(
                   <input key={k} aria-label={label} placeholder={label} value={hubForm[k]}
@@ -7205,7 +7205,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
                     style={{background:"#06080d",border:"1px solid #3b82f633",borderRadius:6,color:"#e2e8f0",fontFamily:"Share Tech Mono,monospace",fontSize:12,padding:"8px 9px",outline:"none",minWidth:0}}/>))}
                 <button className="admin-btn admin-btn-primary" disabled={!!nodeBusy} onClick={addHub}>{nodeBusy==="add-hub"?"SAVING…":"＋ ADD HUB"}</button>
               </div>
-              <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:11,color:"#64748b",lineHeight:1.6,marginTop:6}}>Hub starts as NEVER until ♥ CHECK IN is pressed. Coordinates optional — only hubs/devices with coordinates plot on the map.</div>
+              <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:11,color:"#64748b",lineHeight:1.6,marginTop:6}}>A new hub shows as “not seen yet” until you press ♥ CHECK IN. Coordinates are optional; only hubs with coordinates appear on the map.</div>
             </div>
           </div>
         </div>
