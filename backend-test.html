@@ -1317,8 +1317,13 @@ window.PIMSI_BACKEND={
       return admin.is_owner||n.node_type==="data_source"
         ||n.organisation_id===admin.organisation_id
         ||n.owner_profile_id===admin.id;});
+    var orgIds=[...new Set(rows.map(function(n){return n.organisation_id;}).filter(Boolean))];
+    var orgName={};
+    if(orgIds.length){var orgs=await db.from("organisations").select("id,name").in("id",orgIds);
+      if(!orgs.error)(orgs.data||[]).forEach(function(o){orgName[o.id]=o.name;});}
     return {isOwner:!!admin.is_owner,organisationId:admin.organisation_id||null,
-      nodes:rows.map(function(n){return self.normalizeNode(n);})};
+      nodes:rows.map(function(n){var x=self.normalizeNode(n);
+        x.organisationName=n.organisation_id?(orgName[n.organisation_id]||"Organisation"):"—";return x;})};
   },
   registerOrgHub:async function(input){
     input=input||{};var db=this.requireDb();var admin=await this.requireAdmin();
@@ -7134,7 +7139,12 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
         {/* G4 — Mesh Node Map */}
         <div style={{display:"flex",flexDirection:"column",borderRight:"1px solid #2b4066"}}>
           <div className="admin-section-hdr">◈ NETWORK MAP · LIVE <button className="admin-btn" onClick={refreshNodes}>↻ REFRESH</button> <button className="admin-btn" onClick={()=>setAdminTab("activity")}>◎ ORG ACTIVITY</button></div>
-          <div id="admin-mesh-map" style={{flex:1,minHeight:0}}/>
+          <div id="admin-mesh-map" style={{flex:"0 0 62%",minHeight:240}}/>
+          <div style={{flex:1,padding:"12px 14px",fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.8,borderTop:"1px solid #2b4066"}}>
+            <b style={{color:"#e2e8f0"}}>NETWORK SUMMARY</b><br/>
+            <span style={{color:"#10b981"}}>● {liveCount} live</span> · <span style={{color:"#eab308"}}>● {delayedCount} delayed</span> · <span style={{color:"#ef4444"}}>● {offlineCount} offline / not seen yet</span><br/>
+            {nodes.length} device(s), hub(s) and data source(s) tracked. Full details in Network Status table.
+          </div>
         </div>
 
         {/* G5 — Live Operations Feed */}
@@ -7169,32 +7179,28 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
               {nodesOwner?" Showing all organisations.":" Showing your organisation and data sources only."}
             </div>
             {(nodesError||nodeActionError)&&<div style={{padding:"8px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",lineHeight:1.6}}>⚠ {nodeActionError||nodesError}</div>}
-            <div style={{overflowX:"auto",overflowY:"auto",flex:1}}>
-              <div style={{padding:"0 4px"}}>
-                <div className="admin-mesh-row" style={{color:"#334155",fontSize:13,fontFamily:"Share Tech Mono,monospace",letterSpacing:1}}>
-                  <span>TYPE</span><span>NAME</span><span>STATUS</span><span>BATTERY</span><span>WAITING</span><span>LAST SEEN</span>
-                </div>
-                {nodesLoading&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8"}}>Loading network status…</div>}
-                {!nodesLoading&&!nodesError&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8",lineHeight:1.7}}>Nothing here yet. Sign in on a device and it will check in automatically, or add an organisation hub below.</div>}
-                {nodes.map(n=>{
+            <div style={{overflow:"auto",flex:1,padding:"0 8px 8px"}}>
+              {nodesLoading&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8"}}>Loading network status…</div>}
+              {!nodesLoading&&!nodesError&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8",lineHeight:1.7}}>Nothing here yet. Sign in on a device and it will check in automatically, or add an organisation hub below.</div>}
+              {nodes.length>0&&<table style={{width:"100%",minWidth:620,borderCollapse:"collapse",fontSize:12.5,color:"#e2e8f0",fontFamily:"Share Tech Mono,monospace"}}>
+                <thead><tr>{["Name","Type","Organisation","Battery","Waiting","Last Seen","Status"].map(h=><th key={h} style={{position:"sticky",top:0,zIndex:1,background:"#1e3a5f",color:"#e2e8f0",textAlign:"left",padding:"8px",whiteSpace:"nowrap"}}>{h}</th>)}</tr></thead>
+                <tbody>{nodes.map(n=>{
                   const sc=n.status==="live"?"#10b981":n.status==="delayed"?"#eab308":n.status==="offline"?"#ef4444":"#64748b";
                   const sync=n.ageMin==null?"not seen yet":n.ageMin<1?"now":n.ageMin<60?Math.round(n.ageMin)+"m ago":n.ageMin<1440?Math.round(n.ageMin/60)+"h ago":Math.round(n.ageMin/1440)+"d ago";
-                  return(<div key={n.id} className="admin-mesh-row" style={{fontFamily:"Share Tech Mono,monospace",color:"#94a3b8"}}>
-                    <span style={{color:"#3b82f6",fontWeight:"bold",fontSize:11}}>{n.typeLabel}</span>
-                    <span style={{color:"#e2e8f0",fontSize:13}}>{n.name}
-                      {(n.country||n.state)&&<span style={{color:"#64748b"}}> · {[n.state,n.country].filter(Boolean).join(", ")}</span>}
-                      {n.network&&<span style={{color:"#64748b"}}> · {n.network}</span>}
-                      {n.lastError&&<span style={{color:"#f87171"}}> · {n.lastError}</span>}
-                      {n.type==="org_hub"&&n.enabled&&<button className="admin-btn" style={{marginLeft:8,padding:"2px 7px"}} disabled={!!nodeBusy} onClick={()=>nodeAction("touch-"+n.id,()=>window.PIMSI_BACKEND.touchNode(n.id))}>{nodeBusy==="touch-"+n.id?"…":"♥ CHECK IN"}</button>}
-                      {(n.type==="org_hub"||nodesOwner)&&<button className="admin-btn" style={{marginLeft:6,padding:"2px 7px"}} disabled={!!nodeBusy} onClick={()=>nodeAction("toggle-"+n.id,()=>window.PIMSI_BACKEND.setNodeEnabled(n.id,!n.enabled))}>{n.enabled?"DISABLE":"ENABLE"}</button>}
-                    </span>
-                    <span style={{color:sc,fontWeight:"bold"}}>{n.status.toUpperCase()}</span>
-                    <span style={{color:n.battery==null?"#334155":n.battery<20?"#ef4444":n.battery<50?"#eab308":"#10b981"}}>{n.battery==null?"—":n.battery+"%"}</span>
-                    <span style={{color:n.pending>0?"#eab308":"#334155"}}>{n.pending==null?"—":n.pending}</span>
-                    <span style={{color:n.ageMin==null||n.ageMin>360?"#ef4444":n.ageMin>15?"#eab308":"#10b981"}}>{sync}</span>
-                  </div>);
-                })}
-              </div>
+                  const cell={padding:"8px",borderTop:"1px solid #26364f",verticalAlign:"top"};
+                  return(<tr key={n.id}>
+                    <td style={cell}><b>{n.name}</b>{(n.country||n.state)&&<div style={{color:"#64748b"}}>{[n.state,n.country].filter(Boolean).join(", ")}</div>}{n.network&&<div style={{color:"#64748b"}}>{n.network}</div>}{n.lastError&&<div style={{color:"#f87171"}}>{n.lastError}</div>}
+                      {n.type==="org_hub"&&n.enabled&&<button className="admin-btn" style={{marginTop:5,padding:"2px 7px"}} disabled={!!nodeBusy} onClick={()=>nodeAction("touch-"+n.id,()=>window.PIMSI_BACKEND.touchNode(n.id))}>{nodeBusy==="touch-"+n.id?"…":"♥ CHECK IN"}</button>}
+                      {(n.type==="org_hub"||nodesOwner)&&<button className="admin-btn" style={{marginTop:5,marginLeft:6,padding:"2px 7px"}} disabled={!!nodeBusy} onClick={()=>nodeAction("toggle-"+n.id,()=>window.PIMSI_BACKEND.setNodeEnabled(n.id,!n.enabled))}>{n.enabled?"DISABLE":"ENABLE"}</button>}
+                    </td>
+                    <td style={{...cell,color:"#3b82f6",fontWeight:"bold",whiteSpace:"nowrap"}}>{n.typeLabel}</td>
+                    <td style={cell}>{n.organisationName||"—"}</td>
+                    <td style={{...cell,color:n.battery==null?"#64748b":n.battery<20?"#ef4444":n.battery<50?"#eab308":"#10b981"}}>{n.battery==null?"—":n.battery+"%"}</td>
+                    <td style={{...cell,color:n.pending>0?"#eab308":"#64748b"}}>{n.pending==null?"—":n.pending}</td>
+                    <td style={{...cell,whiteSpace:"nowrap",color:n.ageMin==null||n.ageMin>360?"#ef4444":n.ageMin>15?"#eab308":"#10b981"}}>{sync}</td>
+                    <td style={{...cell,color:sc,fontWeight:"bold",whiteSpace:"nowrap"}}>{n.status==="live"?"Online":n.status==="never"?"Not seen yet":n.status.charAt(0).toUpperCase()+n.status.slice(1)}</td>
+                  </tr>);})}</tbody>
+              </table>}
             </div>
             <div style={{padding:"10px 12px",borderTop:"1px solid #24365a"}}>
               <div className="admin-section-hdr" style={{padding:"0 0 8px"}}>＋ ADD ORGANISATION HUB</div>
