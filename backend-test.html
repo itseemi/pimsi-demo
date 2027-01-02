@@ -588,6 +588,103 @@ body.dark [style*="color:#1e293b"],body.dark [style*="color: #1e293b"],body.dark
 .theme-bright .ops-ecosystem [style*="color:#475569"],.theme-bright .ops-ecosystem [style*="color: #475569"],
 .theme-bright .ops-ecosystem [style*="color:#64748b"],.theme-bright .ops-ecosystem [style*="color: #64748b"],
 .theme-bright .ops-ecosystem [style*="color:#94a3b8"],.theme-bright .ops-ecosystem [style*="color: #94a3b8"]{color:#1e293b!important}
+
+/* PRX page follows DARK/BRIGHT (Murphy 2027-01-02): header, tabs, filters, selects. No layout/function change. */
+.theme-dark .prx-panel .prx-header>div:first-child>div:first-child{color:#34d399!important}
+.theme-bright .prx-panel .prx-header>div:first-child>div:first-child{color:#047857!important}
+.theme-dark .prx-panel .prx-header>div:first-child>div:last-child,.theme-dark .prx-panel .prx-header>div:last-child>span:last-child{color:#cbd5e1!important}
+.theme-bright .prx-panel .prx-header>div:first-child>div:last-child,.theme-bright .prx-panel .prx-header>div:last-child>span:last-child{color:#334155!important}
+.theme-dark .prx-panel .prx-tabs{background:#223354!important}
+.theme-dark .prx-panel .prx-tabs button{background:transparent!important;color:#cbd5e1!important}
+.theme-dark .prx-panel .prx-tabs button[style*="background: rgb(30, 41, 59)"],.theme-dark .prx-panel .prx-tabs button[style*="background:#1e293b"]{background:#0f172a!important;color:#34d399!important}
+.theme-bright .prx-panel .prx-tabs{background:#e2e8f0!important}
+.theme-bright .prx-panel .prx-tabs button{background:transparent!important;color:#334155!important}
+.theme-bright .prx-panel .prx-tabs button[style*="background: rgb(30, 41, 59)"],.theme-bright .prx-panel .prx-tabs button[style*="background:#1e293b"]{background:#ffffff!important;color:#047857!important;box-shadow:0 1px 4px rgba(15,23,42,.18)}
+.theme-dark .prx-panel .prx-filters>div>div:first-child{color:#cbd5e1!important}
+.theme-bright .prx-panel .prx-filters>div>div:first-child{color:#334155!important}
+.theme-dark .prx-panel .prx-filters button[style*="border: 1px solid rgb(30, 41, 59)"],.theme-dark .prx-panel .prx-filters button[style*="border:1px solid #1e293b"]{background:#16233f!important;border-color:#334155!important;color:#cbd5e1!important}
+.theme-bright .prx-panel .prx-filters button[style*="border: 1px solid rgb(30, 41, 59)"],.theme-bright .prx-panel .prx-filters button[style*="border:1px solid #1e293b"]{background:#ffffff!important;border-color:#cbd5e1!important;color:#334155!important}
+.theme-dark .prx-panel select,.theme-dark .prx-panel input,.theme-dark .prx-panel textarea{background:#223354!important;border-color:#334155!important;color:#e2e8f0!important}
+.theme-bright .prx-panel select,.theme-bright .prx-panel input,.theme-bright .prx-panel textarea{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}
+.theme-dark .prx-panel select option{background:#223354;color:#e2e8f0}
+.theme-bright .prx-panel select option{background:#ffffff;color:#0f172a}
+
+/* Chat inside follows DARK/BRIGHT (Murphy 2027-01-02): sidebar, headers, messages, comments, composer, inputs, buttons, emoji/file chips. Colour only; no layout/function change. */
+.theme-dark .chat-panel{background:#1a2742!important;color:#e2e8f0!important;color-scheme:dark}
+.theme-bright .chat-panel{background:#f8fafc!important;color:#0f172a!important;color-scheme:light}
+.theme-dark .chat-panel .eco-chat-sidebar{background:#16233f!important;border-right-color:#334155!important}
+.theme-bright .chat-panel .eco-chat-sidebar{background:#ffffff!important;border-right-color:#cbd5e1!important}
+.theme-dark .chat-panel .eco-chat-sidebar>div:first-child{background:#1e2c4a!important;border-bottom-color:#334155!important}
+.theme-bright .chat-panel .eco-chat-sidebar>div:first-child{background:#f1f5f9!important;border-bottom-color:#cbd5e1!important}
+.theme-dark .chat-panel>div:last-child{background:#1a2742!important}
+.theme-bright .chat-panel>div:last-child{background:#f8fafc!important}
+.theme-dark .chat-panel>div:last-child>div:first-child{background:#1e2c4a!important;border-bottom-color:#334155!important}
+.theme-bright .chat-panel>div:last-child>div:first-child{background:#ffffff!important;border-bottom-color:#cbd5e1!important}
+.theme-dark .chat-panel>div:last-child>div:nth-child(2){background:#1a2742!important}
+.theme-bright .chat-panel>div:last-child>div:nth-child(2){background:#f8fafc!important}
+.theme-dark .chat-panel>div:last-child>div:last-child:not(:only-child){background:#16233f!important;border-top-color:#334155!important}
+.theme-bright .chat-panel>div:last-child>div:last-child:not(:only-child){background:#ffffff!important;border-top-color:#cbd5e1!important}
+.theme-dark .chat-panel input,.theme-dark .chat-panel select,.theme-dark .chat-panel textarea{background:#223354!important;border-color:#334155!important;color:#f8fafc!important}
+.theme-bright .chat-panel input,.theme-bright .chat-panel select,.theme-bright .chat-panel textarea{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}
+.theme-dark .chat-panel input::placeholder,.theme-dark .chat-panel textarea::placeholder{color:#94a3b8!important}
+.theme-bright .chat-panel input::placeholder,.theme-bright .chat-panel textarea::placeholder{color:#64748b!important}
+.theme-dark .chat-panel select option{background:#223354;color:#f8fafc}
+.theme-bright .chat-panel select option{background:#ffffff;color:#0f172a}
+.theme-dark .chat-panel .file-badge{background:#223354!important;border-color:#334155!important;color:#7dd3fc!important}
+.theme-bright .chat-panel .file-badge{background:#e2e8f0!important;border-color:#bfdbfe!important;color:#1d4ed8!important}
+/* Inline colours serialise as rgb() in the browser; match both forms. */
+.theme-dark .chat-panel [style*="color:#334155"],.theme-dark .chat-panel [style*="color: #334155"],.theme-dark .chat-panel [style*="color: rgb(51, 65, 85)"],
+.theme-dark .chat-panel [style*="color:#475569"],.theme-dark .chat-panel [style*="color: #475569"],.theme-dark .chat-panel [style*="color: rgb(71, 85, 105)"],
+.theme-dark .chat-panel [style*="color:#64748b"],.theme-dark .chat-panel [style*="color: #64748b"],.theme-dark .chat-panel [style*="color: rgb(100, 116, 139)"]{color:#cbd5e1!important}
+.theme-dark .chat-panel [style*="color:#1e293b"],.theme-dark .chat-panel [style*="color: #1e293b"],.theme-dark .chat-panel [style*="color: rgb(30, 41, 59)"]{color:#94a3b8!important}
+.theme-bright .chat-panel [style*="color:#c4d0e0"],.theme-bright .chat-panel [style*="color: #c4d0e0"],.theme-bright .chat-panel [style*="color: rgb(196, 208, 224)"],
+.theme-bright .chat-panel [style*="color:#e2e8f0"],.theme-bright .chat-panel [style*="color: #e2e8f0"],.theme-bright .chat-panel [style*="color: rgb(226, 232, 240)"]{color:#0f172a!important}
+.theme-bright .chat-panel [style*="color:#94a3b8"],.theme-bright .chat-panel [style*="color: #94a3b8"],.theme-bright .chat-panel [style*="color: rgb(148, 163, 184)"],
+.theme-bright .chat-panel [style*="color:#64748b"],.theme-bright .chat-panel [style*="color: #64748b"],.theme-bright .chat-panel [style*="color: rgb(100, 116, 139)"],
+.theme-bright .chat-panel [style*="color:#475569"],.theme-bright .chat-panel [style*="color: #475569"],.theme-bright .chat-panel [style*="color: rgb(71, 85, 105)"]{color:#475569!important}
+.theme-bright .chat-panel [style*="color:#7dd3fc"],.theme-bright .chat-panel [style*="color: #7dd3fc"],.theme-bright .chat-panel [style*="color: rgb(125, 211, 252)"]{color:#0369a1!important}
+/* Dark chips/buttons/composer pieces become light in BRIGHT; any light pieces become navy in DARK. */
+.theme-bright .chat-panel [style*="background: rgb(34, 51, 84)"],.theme-bright .chat-panel [style*="background:#223354"],
+.theme-bright .chat-panel [style*="background: rgb(26, 42, 74)"],.theme-bright .chat-panel [style*="background:#1a2a4a"],
+.theme-bright .chat-panel [style*="background: rgb(26, 13, 53)"],.theme-bright .chat-panel [style*="background:#1a0d35"],
+.theme-bright .chat-panel [style*="background: rgb(6, 8, 13)"],.theme-bright .chat-panel [style*="background:#06080d"],
+.theme-bright .chat-panel [style*="background: rgb(19, 28, 46)"],.theme-bright .chat-panel [style*="background:#131c2e"],
+.theme-bright .chat-panel [style*="background: rgb(32, 49, 82)"],.theme-bright .chat-panel [style*="background:#203152"],
+.theme-bright .chat-panel [style*="background: linear-gradient"]{background:#eff6ff!important}
+.theme-dark .chat-panel [style*="background: rgb(248, 250, 255)"],.theme-dark .chat-panel [style*="background:#f8faff"],
+.theme-dark .chat-panel [style*="background: rgb(240, 244, 255)"],.theme-dark .chat-panel [style*="background:#f0f4ff"],
+.theme-dark .chat-panel [style*="background: rgb(232, 237, 248)"],.theme-dark .chat-panel [style*="background:#e8edf8"]{background:#203152!important}
+.theme-dark .chat-panel [style*="background: rgb(219, 234, 254)"],.theme-dark .chat-panel [style*="background:#dbeafe"]{background:#1a2a4a!important}
+/* Neutral borders follow the selected theme; accent borders stay. */
+.theme-bright .chat-panel [style*="rgb(43, 64, 102)"],.theme-bright .chat-panel [style*="rgb(30, 41, 59)"],.theme-bright .chat-panel [style*="rgb(51, 65, 85)"]{border-color:#cbd5e1!important}
+.theme-dark .chat-panel [style*="rgb(43, 64, 102)"],.theme-dark .chat-panel [style*="rgb(30, 41, 59)"]{border-color:#334155!important}
+.theme-bright .chat-panel button{box-shadow:none}
+.theme-dark .chat-panel button{box-shadow:none}
+/* DM inside follows DARK/BRIGHT (Murphy 2027-01-02): contacts, header, bubbles, lock/voice, composer. Colour only; no layout/function change. */
+.theme-dark .dm-panel{background:#1a2742!important;color:#e2e8f0!important;color-scheme:dark}
+.theme-bright .dm-panel{background:#f8fafc!important;color:#0f172a!important;color-scheme:light}
+.theme-dark .dm-panel .eco-chat-sidebar{background:#16233f!important;border-right-color:#334155!important}
+.theme-bright .dm-panel .eco-chat-sidebar{background:#ffffff!important;border-right-color:#cbd5e1!important}
+.theme-dark .dm-panel>div:last-child{background:#1a2742!important}
+.theme-bright .dm-panel>div:last-child{background:#f8fafc!important}
+.theme-dark .dm-panel>div:last-child>div:first-child{background:#1e2c4a!important;border-bottom-color:#334155!important}
+.theme-bright .dm-panel>div:last-child>div:first-child{background:#ffffff!important;border-bottom-color:#cbd5e1!important}
+.theme-dark .dm-panel>div:last-child>div:nth-child(2){background:#1a2742!important}
+.theme-bright .dm-panel>div:last-child>div:nth-child(2){background:#f8fafc!important}
+.theme-dark .dm-panel>div:last-child>div:last-child:not(:only-child){background:#16233f!important;border-top-color:#334155!important}
+.theme-bright .dm-panel>div:last-child>div:last-child:not(:only-child){background:#ffffff!important;border-top-color:#cbd5e1!important}
+.theme-dark .dm-panel input,.theme-dark .dm-panel select,.theme-dark .dm-panel textarea{background:#223354!important;border-color:#334155!important;color:#f8fafc!important}
+.theme-bright .dm-panel input,.theme-bright .dm-panel select,.theme-bright .dm-panel textarea{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}
+.theme-dark .dm-panel input::placeholder{color:#94a3b8!important}
+.theme-bright .dm-panel input::placeholder{color:#64748b!important}
+.theme-dark .dm-panel audio{color-scheme:dark}
+.theme-bright .dm-panel audio{color-scheme:light}
+.theme-dark .dm-panel [style*="background: rgb(255, 255, 255)"],.theme-dark .dm-panel [style*="background:#fff"]{background:#131c2e!important}
+.theme-bright .dm-panel [style*="background: rgb(19, 28, 46)"],.theme-bright .dm-panel [style*="background:#131c2e"]{background:#ffffff!important}
+.theme-bright .dm-panel [style*="background: linear-gradient"]{background:#dbeafe!important;color:#1d4ed8!important}
+.theme-dark .dm-panel [style*="background: rgb(219, 234, 254)"],.theme-dark .dm-panel [style*="background:#dbeafe"]{background:#1a2a4a!important;color:#dbeafe!important}
+.theme-bright .dm-panel [style*="background: rgb(32, 49, 82)"],.theme-bright .dm-panel [style*="background:#203152"]{background:#f1f5f9!important;color:#0f172a!important}
+.theme-dark .dm-panel [style*="background: rgb(240, 244, 255)"],.theme-dark .dm-panel [style*="background:#f0f4ff"]{background:#203152!important;color:#e2e8f0!important}
 /* Thread composer lifted a little (Murphy 2027-01-01) */
 .thread-composer{transform:translateY(-8px);margin-bottom:8px;position:relative;z-index:2}
 
@@ -619,6 +716,53 @@ body.dark [style*="color:#1e293b"],body.dark [style*="color: #1e293b"],body.dark
 .theme-bright .ana-trust [style*="color:#7dd3fc"],.theme-bright .ana-trust [style*="color: #7dd3fc"],.theme-bright .ana-trust [style*="color: rgb(125, 211, 252)"]{color:#0369a1!important}
 .theme-bright .ana-trust [style*="color:#f87171"],.theme-bright .ana-trust [style*="color: #f87171"],.theme-bright .ana-trust [style*="color: rgb(248, 113, 113)"]{color:#b91c1c!important}
 .theme-bright .ana-trust [style*="color:#fbbf24"],.theme-bright .ana-trust [style*="color: #fbbf24"],.theme-bright .ana-trust [style*="color: rgb(251, 191, 36)"]{color:#b45309!important}
+
+/* Analytical Tools theme follow: panels/charts/text/controls follow DARK/BRIGHT. Colour only. */
+.theme-dark .ana-tools{color:#e2e8f0!important;color-scheme:dark}
+.theme-bright .ana-tools{color:#0f172a!important;filter:none!important;color-scheme:light}
+.theme-dark .ana-tools>div>div,.theme-dark .ana-tools>div:last-child{background:#1a2742!important;color:#e2e8f0!important;box-shadow:0 2px 10px rgba(15,23,42,.35)!important}
+.theme-bright .ana-tools>div>div,.theme-bright .ana-tools>div:last-child{background:#ffffff!important;color:#0f172a!important;box-shadow:0 2px 10px rgba(15,23,42,.12)!important}
+.theme-dark .ana-tools .ana-head{background:#16233f!important;color:#e2e8f0!important}
+.theme-bright .ana-tools .ana-head{background:#ffffff!important;color:#0f172a!important;box-shadow:0 2px 10px rgba(15,23,42,.12)!important}
+.theme-bright .ana-tools [style*="background: rgb(22, 35, 63)"],.theme-bright .ana-tools [style*="background:#16233f"],.theme-bright .ana-tools [style*="background: rgb(32, 49, 82)"],.theme-bright .ana-tools [style*="background:#203152"],.theme-bright .ana-tools [style*="background: rgb(30, 44, 74)"],.theme-bright .ana-tools [style*="background:#1e2c4a"],.theme-bright .ana-tools [style*="background: rgb(26, 39, 66)"],.theme-bright .ana-tools [style*="background:#1a2742"]{background:#f8fafc!important;color:#0f172a!important}
+.theme-dark .ana-tools [style*="background: rgb(255, 255, 255)"],.theme-dark .ana-tools [style*="background:#fff"],.theme-dark .ana-tools [style*="background: rgb(248, 250, 255)"],.theme-dark .ana-tools [style*="background:#f8faff"]{background:#203152!important;color:#e2e8f0!important}
+.theme-dark .ana-tools [style*="color:#334155"],.theme-dark .ana-tools [style*="color: #334155"],.theme-dark .ana-tools [style*="color: rgb(51, 65, 85)"],.theme-dark .ana-tools [style*="color:#475569"],.theme-dark .ana-tools [style*="color: #475569"],.theme-dark .ana-tools [style*="color: rgb(71, 85, 105)"],.theme-dark .ana-tools [style*="color:#64748b"],.theme-dark .ana-tools [style*="color: #64748b"],.theme-dark .ana-tools [style*="color: rgb(100, 116, 139)"],.theme-dark .ana-tools [style*="color:#1e293b"],.theme-dark .ana-tools [style*="color: #1e293b"],.theme-dark .ana-tools [style*="color: rgb(30, 41, 59)"]{color:#cbd5e1!important}
+.theme-dark .ana-tools [style*="color:#94a3b8"],.theme-dark .ana-tools [style*="color: #94a3b8"],.theme-dark .ana-tools [style*="color: rgb(148, 163, 184)"]{color:#e2e8f0!important}
+.theme-bright .ana-tools [style*="color:#cbd5e1"],.theme-bright .ana-tools [style*="color: #cbd5e1"],.theme-bright .ana-tools [style*="color: rgb(203, 213, 225)"],.theme-bright .ana-tools [style*="color:#e2e8f0"],.theme-bright .ana-tools [style*="color: #e2e8f0"],.theme-bright .ana-tools [style*="color: rgb(226, 232, 240)"]{color:#0f172a!important}
+.theme-bright .ana-tools [style*="color:#94a3b8"],.theme-bright .ana-tools [style*="color: #94a3b8"],.theme-bright .ana-tools [style*="color: rgb(148, 163, 184)"],.theme-bright .ana-tools [style*="color:#64748b"],.theme-bright .ana-tools [style*="color: #64748b"],.theme-bright .ana-tools [style*="color: rgb(100, 116, 139)"],.theme-bright .ana-tools [style*="color:#475569"],.theme-bright .ana-tools [style*="color: #475569"],.theme-bright .ana-tools [style*="color: rgb(71, 85, 105)"]{color:#334155!important}
+.theme-bright .ana-tools [style*="color:#06b6d4"],.theme-bright .ana-tools [style*="color: #06b6d4"],.theme-bright .ana-tools [style*="color: rgb(6, 182, 212)"]{color:#0e7490!important}
+.theme-bright .ana-tools [style*="color:#c084fc"],.theme-bright .ana-tools [style*="color: #c084fc"],.theme-bright .ana-tools [style*="color: rgb(192, 132, 252)"],.theme-bright .ana-tools [style*="color:#8b5cf6"],.theme-bright .ana-tools [style*="color: #8b5cf6"],.theme-bright .ana-tools [style*="color: rgb(139, 92, 246)"]{color:#7e22ce!important}
+.theme-bright .ana-tools [style*="color:#10b981"],.theme-bright .ana-tools [style*="color: #10b981"],.theme-bright .ana-tools [style*="color: rgb(16, 185, 129)"],.theme-bright .ana-tools [style*="color:#34d399"],.theme-bright .ana-tools [style*="color: #34d399"],.theme-bright .ana-tools [style*="color: rgb(52, 211, 153)"]{color:#047857!important}
+.theme-bright .ana-tools [style*="color:#eab308"],.theme-bright .ana-tools [style*="color: #eab308"],.theme-bright .ana-tools [style*="color: rgb(234, 179, 8)"],.theme-bright .ana-tools [style*="color:#f59e0b"],.theme-bright .ana-tools [style*="color: #f59e0b"],.theme-bright .ana-tools [style*="color: rgb(245, 158, 11)"]{color:#b45309!important}
+.theme-bright .ana-tools [style*="color:#7dd3fc"],.theme-bright .ana-tools [style*="color: #7dd3fc"],.theme-bright .ana-tools [style*="color: rgb(125, 211, 252)"]{color:#0369a1!important}
+.theme-bright .ana-tools [style*="color:#ef4444"],.theme-bright .ana-tools [style*="color: #ef4444"],.theme-bright .ana-tools [style*="color: rgb(239, 68, 68)"],.theme-bright .ana-tools [style*="color:#f87171"],.theme-bright .ana-tools [style*="color: #f87171"],.theme-bright .ana-tools [style*="color: rgb(248, 113, 113)"]{color:#b91c1c!important}
+.theme-bright .ana-tools [style*="color:#f97316"],.theme-bright .ana-tools [style*="color: #f97316"],.theme-bright .ana-tools [style*="color: rgb(249, 115, 22)"]{color:#c2410c!important}
+.theme-dark .ana-tools button,.theme-dark .ana-tools select,.theme-dark .ana-tools input,.theme-dark .ana-tools textarea{background:#223354!important;border-color:#334155!important;color:#f8fafc!important}
+.theme-bright .ana-tools button,.theme-bright .ana-tools select,.theme-bright .ana-tools input,.theme-bright .ana-tools textarea{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}
+.theme-dark .ana-tools input[type="range"],.theme-bright .ana-tools input[type="range"]{background:transparent!important;border-color:transparent!important}
+.theme-dark .ana-tools select option{background:#223354;color:#f8fafc}
+.theme-bright .ana-tools select option{background:#ffffff;color:#0f172a}
+.theme-dark .ana-tools svg text[fill="#334155"],.theme-dark .ana-tools svg text[fill="#475569"],.theme-dark .ana-tools svg text[fill="#64748b"]{fill:#cbd5e1!important}
+.theme-dark .ana-tools svg text[fill="#94a3b8"]{fill:#e2e8f0!important}
+.theme-bright .ana-tools svg text[fill="#e2e8f0"]{fill:#0f172a!important}
+.theme-bright .ana-tools svg text[fill="#cbd5e1"],.theme-bright .ana-tools svg text[fill="#475569"],.theme-bright .ana-tools svg text[fill="#334155"]{fill:#334155!important}
+.theme-bright .ana-tools svg text[fill="#94a3b8"],.theme-bright .ana-tools svg text[fill="#64748b"]{fill:#475569!important}
+.theme-bright .ana-tools svg text[fill="#06b6d4"]{fill:#0e7490!important}
+.theme-bright .ana-tools svg text[fill="#c084fc"],.theme-bright .ana-tools svg text[fill="#8b5cf6"]{fill:#7e22ce!important}
+.theme-bright .ana-tools svg text[fill="#10b981"],.theme-bright .ana-tools svg text[fill="#34d399"],.theme-bright .ana-tools svg text[fill="#84cc16"],.theme-bright .ana-tools svg text[fill="#22c55e"]{fill:#047857!important}
+.theme-bright .ana-tools svg text[fill="#eab308"],.theme-bright .ana-tools svg text[fill="#f59e0b"]{fill:#b45309!important}
+.theme-bright .ana-tools svg text[fill="#7dd3fc"]{fill:#0369a1!important}
+.theme-bright .ana-tools svg text[fill="#ef4444"],.theme-bright .ana-tools svg text[fill="#f87171"]{fill:#b91c1c!important}
+.theme-bright .ana-tools svg text[fill="#f97316"]{fill:#c2410c!important}
+.theme-dark .ana-tools svg circle[fill="#203152"]{fill:#203152!important}
+.theme-bright .ana-tools svg circle[fill="#203152"]{fill:#ffffff!important}
+.theme-dark .ana-tools svg [stroke="#203152"]{stroke:#203152!important}
+.theme-bright .ana-tools svg [stroke="#203152"]{stroke:#ffffff!important}
+.theme-dark .ana-tools svg line[stroke="#64748b"],.theme-dark .ana-tools svg polygon[stroke="#64748b"],.theme-bright .ana-tools svg line[stroke="#64748b"],.theme-bright .ana-tools svg polygon[stroke="#64748b"]{stroke:#94a3b8!important}
+.theme-dark .ana-tools svg line[stroke="#1e293b"]{stroke:#334155!important}
+.theme-bright .ana-tools svg line[stroke="#1e293b"]{stroke:#cbd5e1!important}
+.theme-dark .ana-tools canvas{background:#1a2742!important}
+.theme-bright .ana-tools canvas{background:#ffffff!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -4949,9 +5093,9 @@ function PRXPanel({user,bright,textC,mutedC,countryName,selectedState,displaySta
   };
 
 
-  return(<>
+  return(<div className="prx-panel" style={{display:"contents"}}>
     {/* ── HEADER ── */}
-    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12,flexShrink:0}}>
+    <div className="prx-header" style={{display:"flex",alignItems:"center",gap:10,marginBottom:12,flexShrink:0}}>
       <div>
         <div style={{fontSize:14,color:"#10b981",letterSpacing:3,fontWeight:"bold",fontFamily:"Orbitron,monospace"}}>PIMSI RESOURCE EXCHANGE</div>
         <div style={{fontSize:13,color:"#475569",letterSpacing:2,fontFamily:"Share Tech Mono,monospace"}}>PRX · IHL-COMPLIANT BARTER · TWO-SIDED EXCHANGE{selectedState?` · ${selectedState}`:""}</div>
@@ -4963,7 +5107,7 @@ function PRXPanel({user,bright,textC,mutedC,countryName,selectedState,displaySta
     </div>
 
     {/* ── TAB BAR ── */}
-    <div style={{display:"flex",gap:2,background:bright?"#f0f4ff":"#223354",borderRadius:8,padding:3,marginBottom:14,flexShrink:0}}>
+    <div className="prx-tabs" style={{display:"flex",gap:2,background:bright?"#f0f4ff":"#223354",borderRadius:8,padding:3,marginBottom:14,flexShrink:0}}>
       {[["exchange","⇌ BARTER BOARD"],["heatmap","◈ MARKET INTEL"]].map(([id,lbl])=>(
         <button key={id} onClick={()=>{setActiveTab(id);setView("board");}} style={{flex:1,padding:"8px",border:"none",cursor:"pointer",background:activeTab===id?"#1e293b":"transparent",color:activeTab===id?"#10b981":mutedC,fontFamily:"Share Tech Mono,monospace",fontSize:14,letterSpacing:1,fontWeight:activeTab===id?"bold":"normal",borderRadius:6,borderBottom:activeTab===id?"2px solid #10b981":"2px solid transparent",transition:"all .2s"}}>{lbl}</button>
       ))}
@@ -4974,7 +5118,7 @@ function PRXPanel({user,bright,textC,mutedC,countryName,selectedState,displaySta
 
       {/* ── BOARD VIEW ── */}
       {view==="board"&&(<>
-        <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap",alignItems:"center"}}>
+        <div className="prx-filters" style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap",alignItems:"center"}}>
           <div style={{flex:1,minWidth:0}}>
             <div style={{fontSize:13,color:"#475569",letterSpacing:1,marginBottom:4,fontFamily:"Share Tech Mono,monospace"}}>STATUS</div>
             <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
@@ -5308,7 +5452,7 @@ function PRXPanel({user,bright,textC,mutedC,countryName,selectedState,displaySta
         ))}
       </div>
     </>)}
-  </>);
+  </div>);
 }
 
 
@@ -6096,7 +6240,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
         const corners=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]].map(c=>c.map(v=>v-0.5));
         [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b])=>{
           const [ax,ay]=proj(corners[a]);const [bx,by]=proj(corners[b]);
-          ctx.strokeStyle="#94a3b8";ctx.lineWidth=2.2;
+          ctx.strokeStyle=bright?"#64748b":"#94a3b8";ctx.lineWidth=2.2;
           ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
         });
         [[[0.62,-0.5,-0.5],"CLIMATE","#34d399"],[[-0.5,0.62,-0.5],"UTILITY","#f97316"],[[-0.5,-0.5,0.62],"HEALTH","#c084fc"]].forEach(([pos,lbl,col])=>{
@@ -6116,9 +6260,9 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
           ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);
           ctx.fillStyle=st.color+"cc";ctx.fill();
           ctx.strokeStyle=st.color;ctx.lineWidth=1;ctx.stroke();
-          if((st.rsLive||0)>=65){ctx.fillStyle="#e2e8f0";ctx.font="bold 14px 'Share Tech Mono',monospace";ctx.textAlign="center";ctx.fillText(st.name.slice(0,7),px,py-r-2);}
+          if((st.rsLive||0)>=65){ctx.fillStyle=bright?"#0f172a":"#e2e8f0";ctx.font="bold 14px 'Share Tech Mono',monospace";ctx.textAlign="center";ctx.fillText(st.name.slice(0,7),px,py-r-2);}
         });
-      },[]);
+      },[bright]);
       useEffect(()=>{draw();},[draw]);
       const md=e=>{drag.current.active=true;drag.current.lastX=e.clientX;drag.current.lastY=e.clientY;};
       const mm=e=>{if(!drag.current.active)return;drag.current.rotY+=(e.clientX-drag.current.lastX)*0.45;drag.current.rotX+=(e.clientY-drag.current.lastY)*0.45;drag.current.lastX=e.clientX;drag.current.lastY=e.clientY;draw();};
@@ -6423,7 +6567,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
       </button>))}
     </div>
     <div style={{flex:1,overflow:"hidden",display:"flex",flexDirection:"column"}}>
-      {ecoTab==="chat"&&(<div style={{display:"flex",height:"100%",overflow:"hidden"}}>
+      {ecoTab==="chat"&&(<div className={`chat-panel${chatView==="dm"?" dm-panel":""}`} style={{display:"flex",height:"100%",overflow:"hidden"}}>
         {/* Contacts sidebar */}
         <div className="eco-chat-sidebar" style={{width:220,flexShrink:0,borderRight:`1px solid #2b4066`,display:"flex",flexDirection:"column",background:bright?"#f8faff":"#06080d"}}>
           <div style={{display:"flex",borderBottom:`1px solid #2b4066`,flexShrink:0}}>
