@@ -528,6 +528,23 @@ body.dark [style*="color:#1e293b"],body.dark [style*="color: #1e293b"],body.dark
 .admin-viewport [style*="color:#475569"],.admin-viewport [style*="color: #475569"],
 .admin-viewport [style*="color:#64748b"],.admin-viewport [style*="color: #64748b"]{color:#cbd5e1!important}
 .admin-viewport [style*="color:#94a3b8"],.admin-viewport [style*="color: #94a3b8"]{color:#e2e8f0!important}
+/* Four Overview boards brighter/bolder (Murphy 2027-01-02): Velocity, Network Status, Pending Records, Org Approvals only. No layout change. */
+.admin-viewport .pimsi-bright-four{color:#f8fafc!important;font-weight:800!important;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.admin-viewport .pimsi-bright-four .admin-section-hdr{color:#ffffff!important;font-weight:900!important;text-shadow:0 0 8px rgba(125,211,252,.55)}
+.admin-viewport .pimsi-bright-four b,.admin-viewport .pimsi-bright-four strong,.admin-viewport .pimsi-bright-four th{color:#ffffff!important;font-weight:900!important}
+.admin-viewport .pimsi-bright-four td,.admin-viewport .pimsi-bright-four div,.admin-viewport .pimsi-bright-four span{font-weight:800!important}
+.admin-viewport .pimsi-bright-four [style*="color:#334155"],.admin-viewport .pimsi-bright-four [style*="color: #334155"],
+.admin-viewport .pimsi-bright-four [style*="color:#475569"],.admin-viewport .pimsi-bright-four [style*="color: #475569"],
+.admin-viewport .pimsi-bright-four [style*="color:#64748b"],.admin-viewport .pimsi-bright-four [style*="color: #64748b"]{color:#e2e8f0!important;font-weight:850!important}
+.admin-viewport .pimsi-bright-four [style*="color:#94a3b8"],.admin-viewport .pimsi-bright-four [style*="color: #94a3b8"],
+.admin-viewport .pimsi-bright-four [style*="color:#cbd5e1"],.admin-viewport .pimsi-bright-four [style*="color: #cbd5e1"],
+.admin-viewport .pimsi-bright-four [style*="color:#e2e8f0"],.admin-viewport .pimsi-bright-four [style*="color: #e2e8f0"]{color:#ffffff!important;font-weight:850!important}
+.admin-viewport .pimsi-bright-four [style*="color:#3b82f6"],.admin-viewport .pimsi-bright-four [style*="color: #3b82f6"]{color:#7dd3fc!important;font-weight:900!important}
+.admin-viewport .pimsi-bright-four [style*="color:#10b981"],.admin-viewport .pimsi-bright-four [style*="color: #10b981"]{color:#34d399!important;font-weight:900!important}
+.admin-viewport .pimsi-bright-four [style*="color:#eab308"],.admin-viewport .pimsi-bright-four [style*="color: #eab308"],
+.admin-viewport .pimsi-bright-four [style*="color:#fbbf24"],.admin-viewport .pimsi-bright-four [style*="color: #fbbf24"]{color:#fde047!important;font-weight:900!important}
+.admin-viewport .pimsi-bright-four [style*="color:#ef4444"],.admin-viewport .pimsi-bright-four [style*="color: #ef4444"],
+.admin-viewport .pimsi-bright-four [style*="color:#f87171"],.admin-viewport .pimsi-bright-four [style*="color: #f87171"]{color:#fca5a5!important;font-weight:900!important}
 
 /* Ops Ecosystem visibility (Murphy 2027-01-01): Chat + PRX + Talent bigger,
    bolder, brighter. Layout/blueprint untouched. */
@@ -7028,9 +7045,9 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   // G2 — Field-report velocity sparkline SVG
   const VelocityChart=()=>{
     const pts=velocityHistory;
-    if(trendsError)return(<div style={{fontSize:12,color:"#f87171",lineHeight:1.6}}>⚠ {trendsError}</div>);
-    if(!trends)return(<div style={{fontSize:12,color:"#94a3b8"}}>Loading field reports…</div>);
-    if(pts.length<2)return(<div style={{fontSize:12,color:"#94a3b8"}}>INSUFFICIENT DATA — no trend yet.</div>);
+    if(trendsError)return(<div style={{fontSize:12,color:"#fca5a5",fontWeight:850,lineHeight:1.6}}>⚠ {trendsError}</div>);
+    if(!trends)return(<div style={{fontSize:12,color:"#ffffff",fontWeight:850}}>Loading field reports…</div>);
+    if(pts.length<2)return(<div style={{fontSize:12,color:"#ffffff",fontWeight:850}}>INSUFFICIENT DATA — no trend yet.</div>);
     const vals=pts.map(p=>p.val);
     const minV=Math.min(...vals),maxV=Math.max(...vals);
     const range=maxV-minV||1;
@@ -7040,11 +7057,11 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
     const polyline=pts.map((p,i)=>`${toX(i)},${toY(p.val)}`).join(" ");
     const fill=`${pts.map((p,i)=>`${toX(i)},${toY(p.val)}`).join(" ")} ${W},${H} 0,${H}`;
     const trend=vals[vals.length-1]>vals[vals.length-2]?"↑":"↓";
-    const trendCol=trend==="↑"?"#10b981":"#ef4444";
+    const trendCol=trend==="↑"?"#34d399":"#fca5a5";
     return(<div style={{display:"flex",flexDirection:"column",gap:4}}>
       <div style={{display:"flex",alignItems:"baseline",gap:8}}>
         <span style={{fontFamily:"Orbitron,monospace",fontSize:22,fontWeight:900,color:"#fff"}}>{velocity.toLocaleString()}</span>
-        <span style={{fontFamily:"Share Tech Mono,monospace",fontSize:14,color:"#475569"}}>reports / 24h</span>
+        <span style={{fontFamily:"Share Tech Mono,monospace",fontSize:14,color:"#e2e8f0",fontWeight:850}}>reports / 24h</span>
         <span style={{fontFamily:"Share Tech Mono,monospace",fontSize:14,color:trendCol,fontWeight:"bold"}}>{trend}</span>
       </div>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{display:"block",maxWidth:"100%",height:"auto"}}>
@@ -7056,7 +7073,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
         <polyline points={polyline} fill="none" stroke="#3b82f6" strokeWidth="2"/>
         {pts.map((p,i)=>(<circle key={i} cx={toX(i)} cy={toY(p.val)} r={2.5} fill="#3b82f6"/>))}
       </svg>
-      <div style={{display:"flex",justifyContent:"space-between",fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#334155"}}>
+      <div style={{display:"flex",justifyContent:"space-between",fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#e2e8f0",fontWeight:850}}>
         {[pts[0],pts[Math.floor(pts.length/2)],pts[pts.length-1]].map((p,i)=>(<span key={i}>{p.time}</span>))}
       </div>
     </div>);
@@ -7145,10 +7162,10 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
         {lbl:"NETWORK · LIVE",val:`${liveCount} LIVE / ${nodes.length}`,unit:nodesError?"temporarily unavailable — see Network Status":`${delayedCount} delayed · ${offlineCount} offline or not seen yet${nodesOwner?" · all organisations":" · your organisation and data sources"}`,accent:"#10b981"},
         {lbl:"PENDING RECORDS",val:totalPending.toLocaleString(),unit:"reported by device check-ins",accent:"#eab308"},
         {lbl:"ORG APPROVALS",val:orgQueue.filter(o=>o.status==="PENDING").length,unit:`pending · ${backendAlerts.filter(a=>a.status==="ACTIVE").length+dangerAlerts.filter(a=>a.status!=="ACKNOWLEDGED").length} open danger alert(s)`,accent:"#8b5cf6"},
-      ].map(({lbl,val,unit,accent})=>(<div key={lbl} className="admin-stat-card" style={{"--accent":accent,...((lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?{alignSelf:"start",padding:"10px 20px"}:{})}}>
-        <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#475569",letterSpacing:2,marginBottom:6}}>{lbl}</div>
+      ].map(({lbl,val,unit,accent})=>(<div key={lbl} className={"admin-stat-card"+((lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?" pimsi-bright-four":"")} style={{"--accent":accent,...((lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?{alignSelf:"start",padding:"10px 20px"}:{})}}>
+        <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:(lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?"#ffffff":"#475569",fontWeight:(lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?900:undefined,letterSpacing:2,marginBottom:6}}>{lbl}</div>
         <div style={{fontFamily:"Orbitron,monospace",fontSize:18,fontWeight:900,color:"#fff"}}>{val}</div>
-        <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#334155",marginTop:4}}>{unit}</div>
+        <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:(lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?"#e2e8f0":"#334155",fontWeight:(lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?850:undefined,marginTop:4}}>{unit}</div>
       </div>))}
     </div>)}
 
@@ -7160,7 +7177,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
         <div style={{display:"flex",flexDirection:"column",borderRight:"1px solid #2b4066",overflow:"hidden",minHeight:0}}>
           <div className="admin-section-hdr">◈ NETWORK MAP · LIVE <button className="admin-btn" onClick={refreshNodes}>↻ REFRESH</button> <button className="admin-btn" onClick={()=>setAdminTab("activity")}>◎ ORG ACTIVITY</button></div>
           <div id="admin-mesh-map" style={{flex:"0 0 50%",minHeight:200}}/>
-          <div style={{flex:"0 1 auto",maxHeight:190,minHeight:0,overflowY:"auto",borderTop:"1px solid #2b4066"}}>
+          <div className="pimsi-bright-four" style={{flex:"0 1 auto",maxHeight:190,minHeight:0,overflowY:"auto",borderTop:"1px solid #2b4066"}}>
             <div className="admin-section-hdr">◌ FIELD-REPORT VELOCITY · LIVE</div>
             <div style={{padding:"10px 14px"}}><VelocityChart/></div>
           </div>
@@ -7173,33 +7190,33 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
             <div style={{flex:1,minHeight:0,overflowY:"auto",padding:"0 10px 10px"}}><FieldUploadsTable records={uploadedFieldRecords}/></div>
           </div>
           {/* Live node health — devices / org hubs / data sources */}
-          <div style={{flex:"0.75 1 0",maxHeight:"46%",minHeight:0,overflow:"hidden",display:"flex",flexDirection:"column",borderTop:"1px solid #2b4066"}}>
+          <div className="pimsi-bright-four" style={{flex:"0.75 1 0",maxHeight:"46%",minHeight:0,overflow:"hidden",display:"flex",flexDirection:"column",borderTop:"1px solid #2b4066"}}>
             <div className="admin-section-hdr">◌ NETWORK STATUS · LIVE</div>
-            <div style={{padding:"8px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8",lineHeight:1.6,borderBottom:"1px solid #24365a"}}>
+            <div style={{padding:"8px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#ffffff",lineHeight:1.6,borderBottom:"1px solid #24365a"}}>
               Live device, hub and data-source status. No location is collected here.
             </div>
-            {(nodesError||nodeActionError)&&<div style={{padding:"8px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",lineHeight:1.6}}>⚠ {nodeActionError||nodesError}</div>}
-            <div style={{padding:"4px 12px 0",fontFamily:"Share Tech Mono,monospace",fontSize:11,color:"#64748b"}}>↔ Scroll sideways if needed · ↕ scroll for more</div>
+            {(nodesError||nodeActionError)&&<div style={{padding:"8px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#fca5a5",lineHeight:1.6}}>⚠ {nodeActionError||nodesError}</div>}
+            <div style={{padding:"4px 12px 0",fontFamily:"Share Tech Mono,monospace",fontSize:11,color:"#e2e8f0"}}>↔ Scroll sideways if needed · ↕ scroll for more</div>
             <div style={{overflow:"auto",flex:1,padding:"0 6px 8px",WebkitOverflowScrolling:"touch"}}>
-              {nodesLoading&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8"}}>Loading network status…</div>}
-              {!nodesLoading&&!nodesError&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8",lineHeight:1.7}}>Nothing here yet. Sign in on a device and it will check in automatically, or add an organisation hub on the right.</div>}
-              {nodes.length>0&&<table style={{width:"100%",minWidth:340,tableLayout:"fixed",borderCollapse:"collapse",fontSize:11.5,color:"#e2e8f0",fontFamily:"Share Tech Mono,monospace"}}><colgroup>{[27,13,18,9,10,11,12].map((w,i)=><col key={i} style={{width:w+"%"}}/>)}</colgroup>
+              {nodesLoading&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#ffffff"}}>Loading network status…</div>}
+              {!nodesLoading&&!nodesError&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#ffffff",lineHeight:1.7}}>Nothing here yet. Sign in on a device and it will check in automatically, or add an organisation hub on the right.</div>}
+              {nodes.length>0&&<table style={{width:"100%",minWidth:340,tableLayout:"fixed",borderCollapse:"collapse",fontSize:11.5,color:"#ffffff",fontWeight:800,fontFamily:"Share Tech Mono,monospace"}}><colgroup>{[27,13,18,9,10,11,12].map((w,i)=><col key={i} style={{width:w+"%"}}/>)}</colgroup>
                 <thead><tr>{["Name","Type","Organisation","Battery","Waiting","Last Seen","Status"].map(h=><th key={h} style={{position:"sticky",top:0,zIndex:1,background:"#1e3a5f",color:"#e2e8f0",textAlign:"left",padding:"6px 4px",whiteSpace:"normal",overflowWrap:"anywhere",lineHeight:1.25}}>{h}</th>)}</tr></thead>
                 <tbody>{nodes.map(n=>{
-                  const sc=n.status==="live"?"#10b981":n.status==="delayed"?"#eab308":n.status==="offline"?"#ef4444":"#64748b";
+                  const sc=n.status==="live"?"#34d399":n.status==="delayed"?"#fde047":n.status==="offline"?"#fca5a5":"#e2e8f0";
                   const sync=n.ageMin==null?"not seen yet":n.ageMin<1?"now":n.ageMin<60?Math.round(n.ageMin)+"m ago":n.ageMin<1440?Math.round(n.ageMin/60)+"h ago":Math.round(n.ageMin/1440)+"d ago";
                   const cell={padding:"6px 4px",borderTop:"1px solid #26364f",verticalAlign:"top",overflowWrap:"anywhere",wordBreak:"break-word",lineHeight:1.35};
                   return(<tr key={n.id}>
-                    <td style={cell}><b>{n.name}</b>{(n.country||n.state)&&<div style={{color:"#64748b"}}>{[n.state,n.country].filter(Boolean).join(", ")}</div>}{n.network&&<div style={{color:"#64748b"}}>{n.network}</div>}{n.lastError&&<div style={{color:"#fbbf24"}}>{n.lastError}</div>}
+                    <td style={cell}><b>{n.name}</b>{(n.country||n.state)&&<div style={{color:"#e2e8f0"}}>{[n.state,n.country].filter(Boolean).join(", ")}</div>}{n.network&&<div style={{color:"#e2e8f0"}}>{n.network}</div>}{n.lastError&&<div style={{color:"#fde047"}}>{n.lastError}</div>}
                       {n.type==="org_hub"&&n.enabled&&<button className="admin-btn" style={{marginTop:5,padding:"2px 7px"}} disabled={!!nodeBusy} onClick={()=>nodeAction("touch-"+n.id,()=>window.PIMSI_BACKEND.touchNode(n.id))}>{nodeBusy==="touch-"+n.id?"…":"♥ CHECK IN"}</button>}
                       {(n.type==="org_hub"||nodesOwner)&&<button className="admin-btn" style={{marginTop:5,marginLeft:6,padding:"2px 7px"}} disabled={!!nodeBusy} onClick={()=>nodeAction("toggle-"+n.id,()=>window.PIMSI_BACKEND.setNodeEnabled(n.id,!n.enabled))}>{n.enabled?"DISABLE":"ENABLE"}</button>}
                     </td>
-                    <td style={{...cell,color:"#3b82f6",fontWeight:"bold"}}>{n.typeLabel}</td>
+                    <td style={{...cell,color:"#7dd3fc",fontWeight:900}}>{n.typeLabel}</td>
                     <td style={cell}>{n.organisationName||"—"}</td>
-                    <td style={{...cell,color:n.battery==null?"#64748b":n.battery<20?"#ef4444":n.battery<50?"#eab308":"#10b981"}}>{n.battery==null?"—":n.battery+"%"}</td>
-                    <td style={{...cell,color:n.pending>0?"#eab308":"#64748b"}}>{n.pending==null?"—":n.pending}</td>
-                    <td style={{...cell,color:n.ageMin==null||n.ageMin>360?"#ef4444":n.ageMin>15?"#eab308":"#10b981"}}>{sync}</td>
-                    <td style={{...cell,color:sc,fontWeight:"bold"}}>{n.status==="live"?"Online":n.status==="never"?"Not seen yet":n.status.charAt(0).toUpperCase()+n.status.slice(1)}</td>
+                    <td style={{...cell,color:n.battery==null?"#e2e8f0":n.battery<20?"#fca5a5":n.battery<50?"#fde047":"#34d399"}}>{n.battery==null?"—":n.battery+"%"}</td>
+                    <td style={{...cell,color:n.pending>0?"#fde047":"#e2e8f0"}}>{n.pending==null?"—":n.pending}</td>
+                    <td style={{...cell,color:n.ageMin==null||n.ageMin>360?"#fca5a5":n.ageMin>15?"#fde047":"#34d399"}}>{sync}</td>
+                    <td style={{...cell,color:sc,fontWeight:900}}>{n.status==="live"?"Online":n.status==="never"?"Not seen yet":n.status.charAt(0).toUpperCase()+n.status.slice(1)}</td>
                   </tr>);})}</tbody>
               </table>}
             </div>
