@@ -7176,6 +7176,17 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
 
         {/* Right column: Network Status (wider, full height) */}
         <div style={{display:"flex",flexDirection:"column",overflow:"hidden",minHeight:0}}>
+          <div style={{padding:"10px 12px",borderBottom:"1px solid #24365a"}}>
+              <div className="admin-section-hdr" style={{padding:"0 0 8px"}}>＋ ADD ORGANISATION HUB</div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
+                {[["name","Hub name *"],["country","Country"],["state","State"],["latitude","Latitude (optional)"],["longitude","Longitude (optional)"]].map(([k,label])=>(
+                  <input key={k} aria-label={label} placeholder={label} value={hubForm[k]}
+                    onChange={e=>setHubForm(f=>({...f,[k]:e.target.value}))}
+                    style={{background:"#06080d",border:"1px solid #3b82f633",borderRadius:6,color:"#e2e8f0",fontFamily:"Share Tech Mono,monospace",fontSize:12,padding:"8px 9px",outline:"none",minWidth:0}}/>))}
+                <button className="admin-btn admin-btn-primary" disabled={!!nodeBusy} onClick={addHub}>{nodeBusy==="add-hub"?"SAVING…":"＋ ADD HUB"}</button>
+              </div>
+              <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:11,color:"#64748b",lineHeight:1.6,marginTop:6}}>A new hub shows as “not seen yet” until you press ♥ CHECK IN. Coordinates are optional; only hubs with coordinates appear on the map.</div>
+            </div>
           {/* Live node health — devices / org hubs / data sources */}
           <div style={{flex:1,minHeight:0,overflow:"hidden",display:"flex",flexDirection:"column"}}>
             <div className="admin-section-hdr">◌ NETWORK STATUS · LIVE</div>
@@ -7186,7 +7197,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
             <div style={{padding:"4px 12px 0",fontFamily:"Share Tech Mono,monospace",fontSize:11,color:"#64748b"}}>↔ Scroll sideways if needed · ↕ scroll for more</div>
             <div style={{overflow:"auto",flex:1,padding:"0 6px 8px",WebkitOverflowScrolling:"touch"}}>
               {nodesLoading&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8"}}>Loading network status…</div>}
-              {!nodesLoading&&!nodesError&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8",lineHeight:1.7}}>Nothing here yet. Sign in on a device and it will check in automatically, or add an organisation hub below.</div>}
+              {!nodesLoading&&!nodesError&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8",lineHeight:1.7}}>Nothing here yet. Sign in on a device and it will check in automatically, or add an organisation hub above.</div>}
               {nodes.length>0&&<table style={{width:"100%",minWidth:340,tableLayout:"fixed",borderCollapse:"collapse",fontSize:11.5,color:"#e2e8f0",fontFamily:"Share Tech Mono,monospace"}}><colgroup>{[27,13,18,9,10,11,12].map((w,i)=><col key={i} style={{width:w+"%"}}/>)}</colgroup>
                 <thead><tr>{["Name","Type","Organisation","Battery","Waiting","Last Seen","Status"].map(h=><th key={h} style={{position:"sticky",top:0,zIndex:1,background:"#1e3a5f",color:"#e2e8f0",textAlign:"left",padding:"6px 4px",whiteSpace:"normal",overflowWrap:"anywhere",lineHeight:1.25}}>{h}</th>)}</tr></thead>
                 <tbody>{nodes.map(n=>{
@@ -7206,17 +7217,6 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
                     <td style={{...cell,color:sc,fontWeight:"bold"}}>{n.status==="live"?"Online":n.status==="never"?"Not seen yet":n.status.charAt(0).toUpperCase()+n.status.slice(1)}</td>
                   </tr>);})}</tbody>
               </table>}
-            </div>
-            <div style={{padding:"10px 12px",borderTop:"1px solid #24365a"}}>
-              <div className="admin-section-hdr" style={{padding:"0 0 8px"}}>＋ ADD ORGANISATION HUB</div>
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
-                {[["name","Hub name *"],["country","Country"],["state","State"],["latitude","Latitude (optional)"],["longitude","Longitude (optional)"]].map(([k,label])=>(
-                  <input key={k} aria-label={label} placeholder={label} value={hubForm[k]}
-                    onChange={e=>setHubForm(f=>({...f,[k]:e.target.value}))}
-                    style={{background:"#06080d",border:"1px solid #3b82f633",borderRadius:6,color:"#e2e8f0",fontFamily:"Share Tech Mono,monospace",fontSize:12,padding:"8px 9px",outline:"none",minWidth:0}}/>))}
-                <button className="admin-btn admin-btn-primary" disabled={!!nodeBusy} onClick={addHub}>{nodeBusy==="add-hub"?"SAVING…":"＋ ADD HUB"}</button>
-              </div>
-              <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:11,color:"#64748b",lineHeight:1.6,marginTop:6}}>A new hub shows as “not seen yet” until you press ♥ CHECK IN. Coordinates are optional; only hubs with coordinates appear on the map.</div>
             </div>
           </div>
         </div>
