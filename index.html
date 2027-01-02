@@ -5685,6 +5685,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
   const [chatMsg,setChatMsg]=useState("");
   const [dmMsg,setDmMsg]=useState("");
   const [time,setTime]=useState(new Date());
+  const localClock=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23",timeZoneName:"short"}).format(time).replace(/GMT\+1$/,Intl.DateTimeFormat().resolvedOptions().timeZone==="Africa/Lagos"?"WAT":"GMT+1");
   const [vis,setVis]=useState(false);
   const [chatView,setChatView]=useState("thread");
   const [activeDM,setActiveDM]=useState(null);
@@ -6749,10 +6750,10 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
           ?<button className="pimsi-top-chip" type="button" aria-label="Open critical report board" title="Critical report board — Analyst/Admin" onClick={()=>setShowCriticalBoard(true)} style={{fontSize:14,color:"#ef4444",background:showCriticalBoard?"#ef444418":"transparent",fontFamily:"Share Tech Mono,monospace",cursor:"pointer",fontWeight:700,transition:"background .2s",padding:"3px 8px",borderRadius:4,border:"1px solid #ef444433"}} onMouseOver={e=>e.currentTarget.style.background="#ef444418"} onMouseOut={e=>e.currentTarget.style.background=showCriticalBoard?"#ef444418":"transparent"}>{criticalCount} CRITICAL ▾</button>
           :<span className="pimsi-top-chip" aria-label={`${criticalCount} critical alerts`} title="Critical alerts" style={{fontSize:14,color:"#ef4444",fontFamily:"Share Tech Mono,monospace",cursor:"default",fontWeight:700,padding:"3px 8px",borderRadius:4,border:"1px solid #ef444433",userSelect:"none"}}>{criticalCount} CRITICAL</span>}
 
-        {/* UTC Time - static */}
+        {/* User local time, live each second */}
         <div className="phone-hide pimsi-top-chip" style={{display:"flex",alignItems:"center",gap:5,padding:"4px 9px",borderRadius:4,border:`1px solid ${borderC}`}}>
           <div style={{width:6,height:6,borderRadius:"50%",background:"#10b981",animation:"pulse 2s infinite"}}/>
-          <span style={{fontSize:14,color:"#10b981",fontFamily:"Share Tech Mono,monospace",fontWeight:600}}>{time.toUTCString().slice(17,25)} UTC</span>
+          <span style={{fontSize:14,color:"#10b981",fontFamily:"Share Tech Mono,monospace",fontWeight:600}}>{localClock}</span>
         </div>
         {/* EDIT 3 — Plan badge (hidden for admin) */}
         {user?.role!=="admin"&&!canFieldCollect&&(()=>{const planMeta={analyst:{lbl:isSoloAnalyst?"SOLO ANALYST · $49/MO":"ANALYST",c:"#3b82f6"},team:{lbl:"TEAM",c:"#10b981"}};const pm=planMeta[user?.role];return pm?(<span className="phone-hide" style={{fontSize:13,color:pm.c,background:`${pm.c}12`,border:`1px solid ${pm.c}44`,borderRadius:4,padding:"4px 10px",fontFamily:"Share Tech Mono,monospace",fontWeight:"bold",letterSpacing:1,flexShrink:0}}>{pm.lbl}</span>):null;})()}
