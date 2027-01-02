@@ -3785,6 +3785,54 @@ const getStates=(country)=>{
   });
 };
 
+/* Emergency map focus is click-only: realtime alerts/notifications never
+   move the Admin Overview map by themselves. Exact GPS wins, then the
+   named state, then the named country. */
+const pimsiEmergencyMapFocus=(detail={})=>{
+  const num=v=>v==null||v===""?NaN:Number(v);
+  let lat=num(detail.lat??detail.latitude),lng=num(detail.lng??detail.longitude);
+  const text=[detail.location,detail.title,detail.msg,detail.message,detail.detail].filter(Boolean).join(" ");
+  if((!Number.isFinite(lat)||!Number.isFinite(lng))&&text){
+    const m=text.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+    if(m){lat=Number(m[1]);lng=Number(m[2]);}
+  }
+  let countryName=detail.countryName||detail.country||null;
+  let stateName=detail.stateName||detail.state||null;
+  const hay=text.toLowerCase();
+  if(!countryName&&hay){
+    countryName=Object.keys(COUNTRY_INDEX).sort((a,b)=>b.length-a.length)
+      .find(name=>hay.includes(name.toLowerCase()))||null;
+  }
+  if(!stateName&&countryName&&hay){
+    stateName=getStates(countryName).map(st=>st.name).sort((a,b)=>b.length-a.length)
+      .find(name=>hay.includes(name.toLowerCase()))||null;
+  }
+  if(stateName&&!countryName){
+    const hit=Object.entries(ADMIN1_NAMES).find(([,names])=>names.split("|").includes(stateName));
+    if(hit)countryName=hit[0];
+  }
+  const label=[stateName,countryName].filter(Boolean).join(", ")
+    ||detail.label||(Number.isFinite(lat)&&Number.isFinite(lng)?lat.toFixed(5)+", "+lng.toFixed(5):"Emergency location");
+  const title=detail.title||"Emergency alert";
+  if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){
+    return{lat,lng,zoom:detail.zoom||12,label,title,emergency:true,exact:true};
+  }
+  if(countryName&&stateName){
+    if(countryName==="Nigeria"&&stateName==="Federal Capital Territory"){
+      return{lat:9.07,lng:7.48,zoom:8,label,title,emergency:true};
+    }
+    const st=getStates(countryName).find(x=>x.name===stateName);
+    if(st&&Number.isFinite(Number(st.lat))&&Number.isFinite(Number(st.lng))){
+      return{lat:Number(st.lat),lng:Number(st.lng),zoom:7,label,title,emergency:true};
+    }
+  }
+  const c=countryName?COUNTRY_INDEX[countryName]:null;
+  if(c&&Number.isFinite(Number(c.lat))&&Number.isFinite(Number(c.lng))){
+    return{lat:Number(c.lat),lng:Number(c.lng),zoom:5,label:countryName,title,emergency:true};
+  }
+  return null;
+};
+
 const TRANSLATIONS={
   en:{
     crisis:"Crisis Intel",layer:"Geo Layer",analytical:"Analytical",ecosystem:"Ops Ecosystem",states:"States",back:"Back",live:"LIVE",search:"Search...",
@@ -6272,7 +6320,20 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
       if(hit)return hit.name;
       return {nd:"North Darfur",kh:"Khartoum",sd:"South Darfur"}[n.threadId]||null;
     };
-    if((n.subtype||n.type)==="market"&&canViewIntel){const st=stateFromNotif();if(st)setSelectedState(st);setLayer("ecosystem");setEcoTab("markets");}
+    const emergencyNotif=n.category==="alert"||n.type==="danger"||["danger","alert","safety_event"].includes(n.subtype||n.type);
+    if(emergencyNotif&&isAdmin&&!emergencyMode){
+      /* Click-only: opening Admin Overview flies its map to this emergency.
+         Arrival/realtime alone never moves the map. Pending detail covers
+         Admin mounting after the open-admin dispatch. */
+      const detail={countryName:n.countryName||null,stateName:n.stateName||stateFromNotif(),
+        lat:n.latitude??n.lat??null,lng:n.longitude??n.lng??null,
+        title:n.title||"Emergency alert",msg:n.msg||"",location:n.location||null,
+        entityType:n.entityType||null,entityId:n.entityId||null,requestedAt:Date.now()};
+      window.__pimsiPendingEmergencyMap=detail;
+      window.dispatchEvent(new CustomEvent("pimsi:open-admin",{detail:{tab:"overview"}}));
+      window.dispatchEvent(new CustomEvent("pimsi:open-emergency-map",{detail}));
+    }
+    else if((n.subtype||n.type)==="market"&&canViewIntel){const st=stateFromNotif();if(st)setSelectedState(st);setLayer("ecosystem");setEcoTab("markets");}
     else if(emergencyMode&&(n.subtype||n.type)==="barter"){setLayer("ecosystem");setEcoTab("chat");} /* PRX/heavy tools: laptop only in phone emergency */
     else if((n.subtype||n.type)==="barter"){ /* BARTER opens PRX board at the listing/event */
       const st=stateFromNotif();if(st)setSelectedState(st);
@@ -7457,8 +7518,10 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   const [mapRefreshing,setMapRefreshing]=useState(false);
   const [mapRefreshedAt,setMapRefreshedAt]=useState("");
   const [mapRefreshTick,setMapRefreshTick]=useState(0);
+  const [emergencyMapFocus,setEmergencyMapFocus]=useState(null); /* click-only override; null = selected Admin location */
   const refreshNetworkMap=async()=>{
     if(mapRefreshing)return;
+    setEmergencyMapFocus(null); /* Refresh returns Overview map to selected location */
     setMapRefreshing(true);
     try{
       await Promise.allSettled([refreshNodes(),refreshTrends(),window.PIMSI_BACKEND.fetchUploads()]);
@@ -7492,6 +7555,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
     if(country&&Number.isFinite(Number(country.lat))&&Number.isFinite(Number(country.lng)))return{lat:Number(country.lat),lng:Number(country.lng),zoom:5,label:country.name};
     return{lat:9.07,lng:7.48,zoom:5,label:"Federal Capital Territory, Nigeria"};
   })();
+  useEffect(()=>{setEmergencyMapFocus(null);},[continent?.id,country?.name,initialState?.name]);
   const adminRiskColor=rs=>rs>=80?"#f87171":rs>=50?"#facc15":"#4ade80";
   const adminSelectBase={minWidth:0,minHeight:36,padding:"7px 8px",borderRadius:6,fontFamily:"Share Tech Mono,monospace",fontSize:14,fontWeight:700,cursor:"pointer"};
   /* Audit log — Supabase audit_log; existing row design preserved. */
@@ -7573,8 +7637,8 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   const workerLayerRef=useRef(null);
   const refreshWorkerLoc=useCallback(async()=>{
     setWorkerRefreshing(true);
-    try{const r=await window.PIMSI_BACKEND.fetchWorkerLocations();setWorkerLoc({...r,workers:[...(r.workers||[])],safetyEvents:[...(r.safetyEvents||[])]});setWorkerLocError("");}
-    catch(e){setWorkerLocError(e.message||"Could not load worker locations.");}
+    try{const r=await window.PIMSI_BACKEND.fetchWorkerLocations();setWorkerLoc({...r,workers:[...(r.workers||[])],safetyEvents:[...(r.safetyEvents||[])]});setWorkerLocError("");return r;}
+    catch(e){setWorkerLocError(e.message||"Could not load worker locations.");return null;}
     finally{setWorkerRefreshedAt(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}));setWorkerRefreshTick(v=>v+1);setWorkerRefreshing(false);}
   },[]);
   useEffect(()=>{if(adminTab!=="alerts"&&adminTab!=="overview")return;refreshWorkerLoc();refreshAlerts();
@@ -7676,6 +7740,41 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
     const b=new Blob([body],{type:mime});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="PIMSI_AUDIT_"+new Date().toISOString().slice(0,10)+"."+ext;a.click();URL.revokeObjectURL(u);
     setExportingAudit(false);
   };
+  const focusEmergencyMap=async(detail={})=>{
+    let focus=pimsiEmergencyMapFocus(detail);
+    const fromAlert=a=>a?pimsiEmergencyMapFocus({countryName:a.country,stateName:a.state,title:a.title||detail.title,msg:a.message}):null;
+    const fromSafety=e=>e?pimsiEmergencyMapFocus({lat:e.lat,lng:e.lng,title:detail.title||("Emergency — "+e.name),label:e.name}):null;
+    if(!focus&&detail.entityId){
+      focus=fromAlert(backendAlerts.find(a=>String(a.id)===String(detail.entityId)))
+        ||fromSafety((workerLoc?.safetyEvents||[]).find(e=>String(e.id)===String(detail.entityId)));
+    }
+    if(!focus&&detail.entityId){
+      const settled=await Promise.allSettled([refreshAlerts(),refreshWorkerLoc()]);
+      const freshAlerts=settled[0].status==="fulfilled"?settled[0].value:null;
+      const freshWorker=settled[1].status==="fulfilled"?settled[1].value:null;
+      focus=fromAlert((freshAlerts||[]).find(a=>String(a.id)===String(detail.entityId)))
+        ||fromSafety((freshWorker?.safetyEvents||[]).find(e=>String(e.id)===String(detail.entityId)));
+    }
+    if(focus){
+      setEmergencyMapFocus(focus);
+      if(!isPhone)setAdminTab("overview");
+    }else{
+      /* No usable location: show Alerts instead of jumping somewhere wrong. */
+      setAdminTab("alerts");
+    }
+    return focus;
+  };
+  useEffect(()=>{
+    const h=e=>{window.__pimsiPendingEmergencyMap=null;focusEmergencyMap(e.detail||{});};
+    window.addEventListener("pimsi:open-emergency-map",h);
+    const pending=window.__pimsiPendingEmergencyMap;
+    if(pending&&Date.now()-(pending.requestedAt||0)<60000){
+      window.__pimsiPendingEmergencyMap=null;
+      focusEmergencyMap(pending);
+    }
+    return()=>window.removeEventListener("pimsi:open-emergency-map",h);
+  },[backendAlerts,workerLoc,isPhone]);
+  const overviewMapFocus=emergencyMapFocus||adminMapFocus;
   const meshMapRef=useRef(null);
   const meshLayerRef=useRef(null);
 
@@ -7686,8 +7785,12 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
     if(!el||!window.maplibregl)return;
     if(!meshMapRef.current||meshMapRef.current.getContainer()!==el){
       meshMapRef.current=pimsiMlMap(el,[adminMapFocus.lat,adminMapFocus.lng],adminMapFocus.zoom);
+      if(emergencyMapFocus){try{meshMapRef.current.flyTo({center:[overviewMapFocus.lng,overviewMapFocus.lat],zoom:overviewMapFocus.zoom,duration:1100});}catch(e){}}
     }else{
-      try{meshMapRef.current.easeTo({center:[adminMapFocus.lng,adminMapFocus.lat],zoom:adminMapFocus.zoom,duration:700});}catch(e){}
+      try{
+        if(emergencyMapFocus)meshMapRef.current.flyTo({center:[overviewMapFocus.lng,overviewMapFocus.lat],zoom:overviewMapFocus.zoom,duration:1100});
+        else meshMapRef.current.easeTo({center:[overviewMapFocus.lng,overviewMapFocus.lat],zoom:overviewMapFocus.zoom,duration:700});
+      }catch(e){}
     }
     meshMapRef.current._pimsiClear();
     const statusColors={live:"#10b981",delayed:"#eab308",offline:"#ef4444",never:"#64748b",disabled:"#475569"};
@@ -7697,8 +7800,11 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
       meshMapRef.current._pimsiDot(n.lat,n.lng,col,8,`<b style="font-family:monospace">${escHtml(n.name)}</b><br>${escHtml(n.typeLabel)} · Status: <b style="color:${col}">${n.status.toUpperCase()}</b>${n.battery!=null?"<br>Battery: "+n.battery+"%":""}${n.pending!=null?"<br>Pending: "+n.pending+" records":""}<br>Last check-in: ${n.lastSync?new Date(n.lastSync).toLocaleString():"never"}`,null,n.shortId);
     });
     meshMapRef.current._pimsiDot(adminMapFocus.lat,adminMapFocus.lng,"#38bdf8",7,`<b style="font-family:monospace">${escHtml(adminMapFocus.label)}</b><br>Selected Admin location`,null,adminMapFocus.label);
-    setTimeout(()=>{try{meshMapRef.current.resize();meshMapRef.current.easeTo({center:[adminMapFocus.lng,adminMapFocus.lat],zoom:adminMapFocus.zoom,duration:0});}catch(e){}},200);
-  },[adminTab,nodes,mapRefreshTick,adminMapFocus.lat,adminMapFocus.lng,adminMapFocus.zoom,adminMapFocus.label]);
+    if(emergencyMapFocus){
+      meshMapRef.current._pimsiDot(emergencyMapFocus.lat,emergencyMapFocus.lng,"#ef4444",12,`<b style="font-family:monospace">🚨 ${escHtml(emergencyMapFocus.title)}</b><br>${escHtml(emergencyMapFocus.label)}<br>Emergency location — Refresh returns to selected location`,null,emergencyMapFocus.label);
+    }
+    setTimeout(()=>{try{meshMapRef.current.resize();if(!emergencyMapFocus)meshMapRef.current.easeTo({center:[overviewMapFocus.lng,overviewMapFocus.lat],zoom:overviewMapFocus.zoom,duration:0});}catch(e){}},200);
+  },[adminTab,nodes,mapRefreshTick,adminMapFocus.lat,adminMapFocus.lng,adminMapFocus.zoom,adminMapFocus.label,overviewMapFocus.lat,overviewMapFocus.lng,overviewMapFocus.zoom,overviewMapFocus.label,emergencyMapFocus?.title]);
 
   // G2 — Field-report velocity sparkline SVG
   const VelocityChart=()=>{
@@ -7835,7 +7941,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
 
         {/* Left column: smaller map top, Field-Report Velocity under map */}
         <div style={{display:"flex",flexDirection:"column",borderRight:"1px solid #2b4066",overflow:"hidden",minHeight:0}}>
-          <div className="admin-section-hdr">◈ NETWORK MAP · LIVE <button className="admin-btn" disabled={mapRefreshing} onClick={refreshNetworkMap}>{mapRefreshing?"↻ REFRESHING…":"↻ REFRESH"}</button>{mapRefreshedAt&&<span style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}>Updated {mapRefreshedAt} · {nodes.filter(n=>n.lat!=null&&n.lng!=null).length} pins</span>} <button className="admin-btn" onClick={()=>setAdminTab("activity")}>◎ ORG ACTIVITY</button></div>
+          <div className="admin-section-hdr">◈ NETWORK MAP · LIVE <button className="admin-btn" disabled={mapRefreshing} onClick={refreshNetworkMap}>{mapRefreshing?"↻ REFRESHING…":"↻ REFRESH"}</button>{mapRefreshedAt&&<span style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}>Updated {mapRefreshedAt} · {nodes.filter(n=>n.lat!=null&&n.lng!=null).length} pins</span>}{emergencyMapFocus&&<span style={{fontSize:11,color:"#fca5a5",fontWeight:900}}>🚨 {emergencyMapFocus.label} · REFRESH returns</span>} <button className="admin-btn" onClick={()=>setAdminTab("activity")}>◎ ORG ACTIVITY</button></div>
           <div id="admin-mesh-map" style={{flex:"0 0 50%",minHeight:200}}/>
           <div className="pimsi-bright-four" style={{flex:"0 1 auto",maxHeight:190,minHeight:0,overflowY:"auto",borderTop:"1px solid #2b4066"}}>
             <div className="admin-section-hdr">◌ FIELD-REPORT VELOCITY · LIVE</div>
@@ -7910,25 +8016,25 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
           {alertsLoading&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8"}}>Loading alerts…</div>}
           {alertsError&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#f87171",lineHeight:1.7}}>⚠ {alertsError}</div>}
           {!alertsLoading&&!alertsError&&backendAlerts.length===0&&<div className="admin-stat-card" style={{"--accent":"#10b981",color:"#94a3b8",fontFamily:"Share Tech Mono,monospace"}}>No danger alerts yet. Create one above.</div>}
-          {backendAlerts.map(a=>(<div key={a.id} className="admin-stat-card" style={{"--accent":a.status==="CLOSED"?"#64748b":"#ef4444"}}>
+          {backendAlerts.map(a=>(<div key={a.id} className="admin-stat-card" title="Show on Overview map" onClick={()=>focusEmergencyMap({countryName:a.country,stateName:a.state,title:a.title,msg:a.message,entityType:"alert",entityId:a.id})} style={{"--accent":a.status==="CLOSED"?"#64748b":"#ef4444",cursor:"pointer"}}>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",letterSpacing:1}}>{a.ts?new Date(a.ts).toLocaleString():"—"} · {a.status} · LIVE{a.severity?" · SEVERITY "+a.severity:""}</div>
             <div style={{fontFamily:"Rajdhani,sans-serif",fontSize:16,color:"#e2e8f0",marginTop:5}}>{a.title} — {a.state}, {a.country}</div>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7,marginTop:4}}>{a.message} · Created by: {a.login}</div>
-            {a.status==="ACTIVE"&&<button className="admin-btn admin-btn-primary" style={{marginTop:9}} disabled={closingAlertId===a.id} onClick={()=>ackBackendAlert(a.id)}>{closingAlertId===a.id?"SAVING…":"✓ ACKNOWLEDGE"}</button>}
+            {a.status==="ACTIVE"&&<button className="admin-btn admin-btn-primary" style={{marginTop:9}} disabled={closingAlertId===a.id} onClick={e=>{e.stopPropagation();ackBackendAlert(a.id);}}>{closingAlertId===a.id?"SAVING…":"✓ ACKNOWLEDGE"}</button>}
           </div>))}
           <div className="admin-section-hdr" style={{padding:"4px 0",color:"#22d3ee"}}>◎ WORKER SAFETY MAP · LIVE · YOUR ORGANISATION ONLY</div>
           <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7}}>Consented duty location only: workers appear here only while ON DUTY (auto-off max 12h) and vanish off duty. Other organisations' workers are never shown. Pings kept 30 days. <button className="admin-btn" disabled={workerRefreshing} onClick={refreshWorkerLoc}>{workerRefreshing?"↻ REFRESHING…":"↻ REFRESH"}</button>{workerRefreshedAt&&<span key={workerRefreshTick} style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}> Updated {workerRefreshedAt} · {(workerLoc?.workers||[]).length} workers · {(workerLoc?.safetyEvents||[]).length} safety</span>}</div>
           {workerLocError&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#f87171",lineHeight:1.7}}>⚠ {workerLocError}</div>}
           <div id="admin-worker-map" style={{height:320,borderRadius:8,border:"1px solid #2b4066",overflow:"hidden"}}/>
           {!workerLoc&&!workerLocError&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8"}}>Loading worker locations…</div>}
-          {workerLoc&&workerLoc.safetyEvents.map(e=>(<div key={e.id} className="admin-stat-card" style={{"--accent":"#ef4444"}}>
+          {workerLoc&&workerLoc.safetyEvents.map(e=>(<div key={e.id} className="admin-stat-card" title="Show on Overview map" onClick={()=>focusEmergencyMap({lat:e.lat,lng:e.lng,title:"Emergency — "+e.name,label:e.name,entityType:"worker_safety_event",entityId:e.id})} style={{"--accent":"#ef4444",cursor:"pointer"}}>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",letterSpacing:1}}>{new Date(e.ts).toLocaleString()} · OPEN · LIVE</div>
             <div style={{fontFamily:"Rajdhani,sans-serif",fontSize:16,color:"#e2e8f0",marginTop:5}}>🚨 {e.type==="pin_emergency"?"EMERGENCY FIELD PIN":e.type.replace(/_/g," ").toUpperCase()} — {e.name}</div>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7,marginTop:4}}>{e.lat!=null?((e.type==="pin_emergency"?"Exact pin GPS: ":"Last consented location: ")+e.lat.toFixed(5)+", "+e.lng.toFixed(5)+(e.accuracyM!=null?" · ±"+Math.round(e.accuracyM)+"m":"")+(e.locationAt?" · "+new Date(e.locationAt).toLocaleString():"")):"No location attached (worker was off duty)."}</div>
-            <button className="admin-btn admin-btn-primary" style={{marginTop:9}} disabled={ackingSafetyId===e.id} onClick={()=>ackSafety(e.id)}>{ackingSafetyId===e.id?"SAVING…":"✓ ACKNOWLEDGE"}</button>
+            <button className="admin-btn admin-btn-primary" style={{marginTop:9}} disabled={ackingSafetyId===e.id} onClick={ev=>{ev.stopPropagation();ackSafety(e.id);}}>{ackingSafetyId===e.id?"SAVING…":"✓ ACKNOWLEDGE"}</button>
           </div>))}
           {workerLoc&&workerLoc.workers.length===0&&workerLoc.safetyEvents.length===0&&<div className="admin-stat-card" style={{"--accent":"#10b981",color:"#94a3b8",fontFamily:"Share Tech Mono,monospace"}}>No workers on duty in your organisation. Off-duty workers are not tracked.</div>}
-          {workerLoc&&workerLoc.workers.map(w=>(<div key={w.id} className="admin-stat-card" style={{"--accent":w.status==="emergency"?"#ef4444":w.stale?"#eab308":"#10b981"}}>
+          {workerLoc&&workerLoc.workers.map(w=>(<div key={w.id} className="admin-stat-card" title={w.status==="emergency"?"Show on Overview map":undefined} onClick={w.status==="emergency"?()=>focusEmergencyMap({lat:w.lat,lng:w.lng,title:"Emergency — "+w.name,label:w.name}):undefined} style={{"--accent":w.status==="emergency"?"#ef4444":w.stale?"#eab308":"#10b981",cursor:w.status==="emergency"?"pointer":undefined}}>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:w.status==="emergency"?"#f87171":"#34d399",letterSpacing:1}}>{w.status==="emergency"?"🚨 EMERGENCY":"◎ ON DUTY"}{w.stale?" · STALE (no ping 10m+)":""} · LIVE</div>
             <div style={{fontFamily:"Rajdhani,sans-serif",fontSize:16,color:"#e2e8f0",marginTop:5}}>{w.name}</div>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7,marginTop:4}}>{w.lat!=null?("Location: "+w.lat.toFixed(5)+", "+w.lng.toFixed(5)+(w.accuracyM!=null?" · ±"+Math.round(w.accuracyM)+"m":"")):"Waiting for first GPS ping."} · Last ping: {w.lastLocationAt?new Date(w.lastLocationAt).toLocaleString():"—"} · Auto-off: {new Date(w.autoOffAt).toLocaleString()}</div>
@@ -7936,11 +8042,11 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
           <div className="admin-section-hdr" style={{padding:"4px 0",color:"#f87171"}}>⚠ KILL-SWITCH DANGER ALERTS · DEVICE RECORD</div>
           <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7}}>Server kill-switch alerts appear in the Worker Safety Map above. Below is only the local record kept on this browser when the kill switch was used here.</div>
           {dangerAlerts.length===0?<div className="admin-stat-card" style={{"--accent":"#10b981",color:"#94a3b8",fontFamily:"Share Tech Mono,monospace"}}>No kill-switch danger alerts on this device.</div>:
-          dangerAlerts.map(a=>(<div key={a.id} className="admin-stat-card" style={{"--accent":a.status==="ACKNOWLEDGED"?"#64748b":"#ef4444"}}>
+          dangerAlerts.map(a=>(<div key={a.id} className="admin-stat-card" title="Show on Overview map" onClick={()=>focusEmergencyMap({location:a.location,title:"Kill switch — "+(a.login||"field coordinator"),detail:a.detail})} style={{"--accent":a.status==="ACKNOWLEDGED"?"#64748b":"#ef4444",cursor:"pointer"}}>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",letterSpacing:1}}>{a.ts?new Date(a.ts).toLocaleString():"—"} · {a.status||"OPEN"} · LOCAL</div>
             <div style={{fontFamily:"Rajdhani,sans-serif",fontSize:16,color:"#e2e8f0",marginTop:5}}>Kill switch used — {a.login||"field coordinator"}</div>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7,marginTop:4}}>{a.detail||"Field data wiped on this device."}{a.location?" · Location: "+a.location:" · Location: not provided"}</div>
-            {a.status!=="ACKNOWLEDGED"&&<button className="admin-btn admin-btn-primary" style={{marginTop:9}} onClick={()=>ackDanger(a.id)}>✓ ACKNOWLEDGE</button>}
+            {a.status!=="ACKNOWLEDGED"&&<button className="admin-btn admin-btn-primary" style={{marginTop:9}} onClick={e=>{e.stopPropagation();ackDanger(a.id);}}>✓ ACKNOWLEDGE</button>}
           </div>))}
           <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7}}>Pending alerts: <b style={{color:"#ef4444"}}>{pendingAlerts}</b> · Location: {continent?.name||"—"} / {country?.name||"—"} / {initialState?.name||"—"} · Demo feed only — no email, chat or server alert is sent.</div>
           {feed.filter(e=>e.alert).length===0?<div className="admin-stat-card" style={{"--accent":"#10b981",color:"#94a3b8",fontFamily:"Share Tech Mono,monospace"}}>No pending alerts.</div>:
