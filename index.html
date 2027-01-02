@@ -7160,13 +7160,13 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
 
     {/* G1 — 4-stat bar */}
     {isPhone&&(<div className="emergency-panel" style={{flexShrink:0,background:"#2a1a12",borderBottom:"1px solid #f9731655",padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",color:"#fed7aa"}}><b>📱 PHONE EMERGENCY MODE — ADMIN</b><br/>Alerts and acknowledge danger alerts here. Close Admin for Critical board and chat. Use a laptop for overview, users, org approvals, billing and audit.</div>)}
-    {!isPhone&&(<div className="admin-stat-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12,padding:"14px 18px",flexShrink:0,borderBottom:"1px solid #2b4066"}}>
+    {!isPhone&&(<div className="admin-stat-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gridAutoRows:"1fr",alignItems:"stretch",gap:12,padding:"14px 18px",flexShrink:0,borderBottom:"1px solid #2b4066"}}>
       {[
         {lbl:"FIELD REPORTS · 24H",val:velocity.toLocaleString(),unit:trendsError?"temporarily unavailable":trends?trends.totalReports+" records in 90 days · "+trends.mesh.live+" connections live":"loading…",accent:cmdColor},
         {lbl:"NETWORK · LIVE",val:`${liveCount} LIVE / ${nodes.length}`,unit:nodesError?"temporarily unavailable — see Network Status":`${delayedCount} delayed · ${offlineCount} offline or not seen yet${nodesOwner?" · all organisations":" · your organisation and data sources"}`,accent:"#10b981"},
         {lbl:"PENDING RECORDS",val:totalPending.toLocaleString(),unit:"reported by device check-ins",accent:"#eab308"},
         {lbl:"ORG APPROVALS",val:orgQueue.filter(o=>o.status==="PENDING").length,unit:`pending · ${backendAlerts.filter(a=>a.status==="ACTIVE").length+dangerAlerts.filter(a=>a.status!=="ACKNOWLEDGED").length} open danger alert(s)`,accent:"#8b5cf6"},
-      ].map(({lbl,val,unit,accent})=>(<div key={lbl} className={"admin-stat-card"+((lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?" pimsi-bright-four":"")} style={{"--accent":accent,...((lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?{alignSelf:"start",padding:"10px 20px"}:{})}}>
+      ].map(({lbl,val,unit,accent})=>(<div key={lbl} className={"admin-stat-card"+((lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?" pimsi-bright-four":"")} style={{"--accent":accent,height:"100%"}}>
         <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#ffffff",fontWeight:900,letterSpacing:2,marginBottom:6}}>{lbl}</div>
         <div style={{fontFamily:"Orbitron,monospace",fontSize:18,fontWeight:900,color:"#fff"}}>{val}</div>
         <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#f8fafc",fontWeight:850,marginTop:4}}>{unit}</div>
