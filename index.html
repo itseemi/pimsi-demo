@@ -1244,6 +1244,8 @@ window.PIMSI_BACKEND={
   },
   ackSafetyEvent:async function(id){
     var db=this.requireDb();var admin=await this.requireAdmin();
+    try{return await this.clearTreatedAlert("worker_safety_event",id);}
+    catch(e){if(!/not available yet/i.test(e.message||""))throw e;}
     var r=await db.from("worker_safety_events")
       .update({status:"acknowledged",acknowledged_by:admin.id,acknowledged_at:new Date().toISOString()})
       .eq("id",id).eq("organisation_id",admin.organisation_id).eq("status","open")
@@ -1348,14 +1350,50 @@ window.PIMSI_BACKEND={
     return labels;
   },
   normalizeAlert:function(r,labels){
-    return {id:r.id,ts:r.created_at,title:r.title||"Danger alert",message:r.message||"",country:r.country||"—",state:r.state||"—",severity:r.severity||null,status:String(r.status||"active").toUpperCase(),createdBy:r.created_by||null,login:(labels&&r.created_by&&labels[r.created_by])||r.created_by||"Admin",detail:r.message||"",location:[r.state,r.country].filter(Boolean).join(", ")||null};
+    return {id:r.id,entityType:"alert",ts:r.created_at,title:r.title||"Danger alert",message:r.message||"",country:r.country||"—",state:r.state||"—",severity:r.severity||null,status:String(r.status||"active").toUpperCase(),createdBy:r.created_by||null,organisationId:r.organisation_id||null,login:(labels&&r.created_by&&labels[r.created_by])||r.created_by||"Admin",detail:r.message||"",location:[r.state,r.country].filter(Boolean).join(", ")||null,treated:String(r.status||"").toLowerCase()==="closed",treatedAt:null,treatedBy:null};
+  },
+  /* Treated-alert clearances (alert-clearance-schema.sql): Admin clears
+     a treated field/danger/safety alert; source record + history stay,
+     badge count drops, bell rows are read/dismissed server-side.
+     Missing table (setup not run yet) => no clearances, never fake. */
+  fetchClearances:async function(types){
+    var db=this.requireDb();var admin=await this.requireAdmin();
+    var owner=this.isOwnerEmail(admin);
+    try{
+      var q=db.from("alert_clearances").select("*").in("entity_type",types)
+        .order("cleared_at",{ascending:false}).limit(500);
+      if(!owner)q=q.eq("organisation_id",admin.organisation_id);
+      var r=await q;
+      if(r.error)return {};
+      var labels=await this.actorLabels((r.data||[]).map(function(x){return x.cleared_by;}));
+      var byKey={};
+      (r.data||[]).forEach(function(x){byKey[x.entity_type+":"+x.entity_id]=
+        {clearanceId:x.id,treatedAt:x.cleared_at,treatedBy:(labels&&labels[x.cleared_by])||"Admin"};});
+      return byKey;
+    }catch(e){return {};}
+  },
+  clearTreatedAlert:async function(entityType,entityId){
+    var db=this.requireDb();await this.requireAdmin();
+    var r=await db.rpc("clear_treated_alert",{p_entity_type:entityType,p_entity_id:String(entityId),p_note:null});
+    if(r.error){
+      if(/clear_treated_alert|schema cache|does not exist/i.test(r.error.message||""))
+        throw new Error("Alert clearing is not available yet. Please try again later.");
+      throw new Error(r.error.message||"Alert was not cleared.");
+    }
+    var out=r.data||{};
+    try{window.dispatchEvent(new CustomEvent("pimsi:alert-cleared",{detail:{entityType:entityType,entityId:String(entityId)}}));}catch(e){}
+    return out;
   },
   fetchAlerts:async function(){
     var db=this.requireDb();await this.requireAdmin();
     var r=await db.from("alerts").select("*").order("created_at",{ascending:false}).limit(100);
     if(r.error)throw r.error;
     var labels=await this.actorLabels((r.data||[]).map(function(a){return a.created_by;}));
-    var self=this;return (r.data||[]).map(function(a){return self.normalizeAlert(a,labels);});
+    var clearances=await this.fetchClearances(["alert"]);
+    var self=this;return (r.data||[]).map(function(a){var n=self.normalizeAlert(a,labels);
+      var c=clearances["alert:"+a.id];
+      if(c){n.treated=true;n.treatedAt=c.treatedAt;n.treatedBy=c.treatedBy;n.clearanceId=c.clearanceId;}
+      return n;});
   },
   /* Field alerts = synced field reports + reported map pins. Normal
      field alerts are NOT official danger alerts: they surface in
@@ -1374,15 +1412,19 @@ window.PIMSI_BACKEND={
     var ids=[];(up.data||[]).forEach(function(r){ids.push(r.created_by);});
     (pins.data||[]).forEach(function(r){ids.push(r.created_by);});
     var labels=await this.actorLabels(ids);var self=this;
+    var clearances=await this.fetchClearances(["field_upload","map_pin"]);
+    var treated=function(entityType,id){var c=clearances[entityType+":"+id];
+      return c?{treated:true,treatedAt:c.treatedAt,treatedBy:c.treatedBy,clearanceId:c.clearanceId}
+              :{treated:false,treatedAt:null,treatedBy:null,clearanceId:null};};
     var rows=(up.data||[]).map(function(r){var n=self.normalizeUpload(r);
-      return Object.assign(n,{kind:"FIELD REPORT",title:r.category||"Field report",
+      return Object.assign(n,{kind:"FIELD REPORT",entityType:"field_upload",title:r.category||"Field report",
         urgency:(r.severity||0)>=4?"emergency":"normal",
         lat:r.latitude==null?null:Number(r.latitude),lng:r.longitude==null?null:Number(r.longitude),
-        actor:(labels&&labels[r.created_by])||"Field worker"});});
+        actor:(labels&&labels[r.created_by])||"Field worker"},treated("field_upload",r.id));});
     (pins.data||[]).forEach(function(r){var n=self.normalizeMapPin(r);
-      rows.push(Object.assign(n,{kind:"FIELD PIN",incident:n.title,location:[n.state,n.country].filter(Boolean).join(", "),
+      rows.push(Object.assign(n,{kind:"FIELD PIN",entityType:"map_pin",incident:n.title,location:[n.state,n.country].filter(Boolean).join(", "),
         urgency:(n.severity||0)>=4?"emergency":"normal",status:"synced",
-        actor:(labels&&labels[n.createdBy])||"Field worker"}));});
+        actor:(labels&&labels[n.createdBy])||"Field worker"},treated("map_pin",r.id)));});
     rows.sort(function(a,b){return String(b.ts||"").localeCompare(String(a.ts||""));});
     return rows;
   },
@@ -1398,6 +1440,13 @@ window.PIMSI_BACKEND={
   },
   closeAlert:async function(id){
     var db=this.requireDb();var admin=await this.requireAdmin();
+    try{
+      var cleared=await this.clearTreatedAlert("alert",id);
+      return {id:id,entityType:"alert",title:cleared.title||"Danger alert",
+        state:cleared.state||"—",country:cleared.country||"—",status:"CLOSED",
+        treated:true,treatedAt:cleared.clearedAt||new Date().toISOString(),
+        bellCleared:cleared.bellCleared||0};
+    }catch(e){if(!/not available yet/i.test(e.message||""))throw e;}
     var r=await db.from("alerts").update({status:"closed"}).eq("id",id).eq("status","active").select("*").single();
     if(r.error)throw new Error("Alert was not closed (already closed or access denied): "+r.error.message);
     try{await this.recordAudit(admin,"alert_closed","alert",r.data.id,{country:r.data.country,state:r.data.state,title:r.data.title,previous_status:"active",new_status:"closed"});}
@@ -3078,19 +3127,22 @@ function ApiStatusDot({error,loading,label,source}){
 
 /* ── TOAST SYSTEM ── */
 
-function FieldUploadsTable({records,bright=false,maxHeight=230}){
+function FieldUploadsTable({records,bright=false,maxHeight=230,onClear=null,clearingId=null}){
   const fmt=v=>{if(!v)return "—";const d=new Date(v);return isNaN(d)?"—":d.toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});};
   const head={position:"sticky",top:0,zIndex:1,background:bright?"#dbeafe":"#1e3a5f",color:bright?"#0f172a":"#e2e8f0",textAlign:"left",padding:"9px",whiteSpace:"nowrap"};
   const cell={padding:"9px",borderTop:"1px solid "+(bright?"#cbd5e1":"#26364f"),verticalAlign:"top"};
   if(!records.length)return(<div style={{fontSize:13,color:bright?"#475569":"#94a3b8",padding:"8px 0"}}>No synced field uploads yet.</div>);
   return(<div style={{maxHeight,overflow:"auto",border:"1px solid "+(bright?"#cbd5e1":"#334155"),borderRadius:10}}>
     <table style={{width:"100%",minWidth:560,borderCollapse:"collapse",fontSize:13,color:bright?"#0f172a":"#e2e8f0"}}>
-      <thead><tr>{["Report","Location","Severity","Uploaded","Synced","Status"].map(h=><th key={h} style={head}>{h}</th>)}</tr></thead>
+      <thead><tr>{["Report","Location","Severity","Uploaded","Synced","Status",...(onClear?["Treated"]:[])].map(h=><th key={h} style={head}>{h}</th>)}</tr></thead>
       <tbody>{records.map(r=>{const uploaded=r.uploadedAt||r.payload?.collected_at||null;const synced=r.syncedAt||r.ts||null;const loc=[r.state,r.country].filter(Boolean).join(", ")||r.location||"—";const st=String(r.status||"synced").toLowerCase();return(<tr key={r.id}>
         <td style={cell}><b>{r.incident||"Field report"}</b>{r.notes?<div style={{color:bright?"#475569":"#94a3b8",marginTop:3}}>{r.notes}</div>:null}</td>
         <td style={cell}>{loc}</td><td style={{...cell,color:"#fbbf24",fontWeight:800}}>{r.severity??r.payload?.severity??"—"}</td>
         <td style={{...cell,whiteSpace:"nowrap"}}>{fmt(uploaded)}</td><td style={{...cell,whiteSpace:"nowrap"}}>{fmt(synced)}</td>
         <td style={{...cell,whiteSpace:"nowrap",color:st==="synced"?"#34d399":"#fbbf24",fontWeight:700}}>{st==="synced"?"✅ Synced":st==="queued"?"⏳ Queued":st}</td>
+        {onClear&&<td style={{...cell,whiteSpace:"nowrap"}}>{r.treated
+          ?<span style={{color:"#34d399",fontWeight:800}}>✓ Treated{r.treatedAt?" · "+fmt(r.treatedAt):""}</span>
+          :<button type="button" disabled={clearingId===r.id} onClick={()=>onClear(r)} style={{background:"#10b981",color:"#fff",border:"none",borderRadius:6,padding:"6px 10px",fontWeight:800,cursor:"pointer",fontFamily:"Share Tech Mono,monospace",fontSize:12}}>{clearingId===r.id?"CLEARING…":"✓ TREATED — CLEAR"}</button>}</td>}
       </tr>);})}</tbody>
     </table>
   </div>);
@@ -6336,9 +6388,12 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
     const onFieldSync=e=>{const n=e.detail||{};if(!canViewIntel)return;
       setNotifications(prev=>prev.some(x=>x.id===n.id||(n.recordId&&x.recordId===n.recordId))?prev:[{...n,category:"fieldsync",createdAt:new Date().toISOString()},...prev]);};
     window.addEventListener("pimsi:fieldsync-intel",onFieldSync);
+    const onAlertCleared=e=>{const d=e.detail||{};
+      setNotifications(prev=>prev.filter(n=>!((n.entityType===d.entityType&&String(n.entityId)===String(d.entityId))||String(n.recordId||"")===String(d.entityId))));};
+    window.addEventListener("pimsi:alert-cleared",onAlertCleared);
     const poll=setInterval(()=>{window.PIMSI_BACKEND.fetchNotifications(100)
       .then(rows=>{if(alive)mergeBackend(rows);}).catch(()=>{});},60000);
-    return()=>{alive=false;clearInterval(poll);window.removeEventListener("pimsi:fieldsync-intel",onFieldSync);if(unsub)unsub();};
+    return()=>{alive=false;clearInterval(poll);window.removeEventListener("pimsi:fieldsync-intel",onFieldSync);window.removeEventListener("pimsi:alert-cleared",onAlertCleared);if(unsub)unsub();};
   },[rawAddToast,canViewIntel]);
 
   // Notification click routing
@@ -7661,22 +7716,53 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   },[]);
   useEffect(()=>{refreshFieldAlerts();const t=setInterval(refreshFieldAlerts,30000);return()=>clearInterval(t);},[refreshFieldAlerts]);
   useEffect(()=>{if(adminTab==="alerts")refreshFieldAlerts();},[adminTab,refreshFieldAlerts]);
-  const fieldAlertCount=fieldAlerts.length;
-  const emergencyFieldCount=fieldAlerts.filter(a=>a.urgency==="emergency").length;
+  const openFieldAlerts=fieldAlerts.filter(a=>!a.treated);
+  const treatedFieldCount=fieldAlerts.length-openFieldAlerts.length;
+  const fieldAlertCount=openFieldAlerts.length;
+  const emergencyFieldCount=openFieldAlerts.filter(a=>a.urgency==="emergency").length;
+  const [clearingFieldId,setClearingFieldId]=useState(null);
+  const [clearingAllField,setClearingAllField]=useState(false);
+  const clearFieldAlert=async(a)=>{
+    if(!a||a.treated||clearingFieldId||clearingAllField)return;
+    setClearingFieldId(a.id);setFieldAlertsError("");
+    try{
+      const r=await window.PIMSI_BACKEND.clearTreatedAlert(a.entityType,a.id);
+      setFieldAlerts(prev=>prev.map(x=>x.id===a.id&&x.entityType===a.entityType
+        ?{...x,treated:true,treatedAt:r.clearedAt||new Date().toISOString(),treatedBy:user?.email||"Admin"}:x));
+      addAudit("Cleared treated field alert",(a.title||a.incident||"Field alert")+" · "+[a.state,a.country].filter(Boolean).join(", ")+" · count + bell cleared · history/audit retained");
+      await refreshFieldAlerts();await refreshAudit();
+    }catch(e){setFieldAlertsError(e.message||"Could not clear treated field alert.");await refreshFieldAlerts();}
+    finally{setClearingFieldId(null);}
+  };
+  const clearAllFieldAlerts=async()=>{
+    if(clearingAllField||clearingFieldId||!openFieldAlerts.length)return;
+    if(!window.confirm("Mark all "+openFieldAlerts.length+" open field alert(s) treated and clear them from the count and bell? History and audit stay."))return;
+    setClearingAllField(true);setFieldAlertsError("");
+    let done=0;
+    try{
+      for(const a of openFieldAlerts){
+        await window.PIMSI_BACKEND.clearTreatedAlert(a.entityType,a.id);done++;
+        setFieldAlerts(prev=>prev.map(x=>x.id===a.id&&x.entityType===a.entityType
+          ?{...x,treated:true,treatedAt:new Date().toISOString(),treatedBy:user?.email||"Admin"}:x));
+      }
+      addAudit("Cleared all treated field alerts",done+" field alert(s) · count + bell cleared · history/audit retained");
+    }catch(e){setFieldAlertsError((done?done+" cleared. ":"")+(e.message||"Could not clear all field alerts."));}
+    finally{setClearingAllField(false);await refreshFieldAlerts();await refreshAudit();}
+  };
   const ackBackendAlert=async(id)=>{
     if(closingAlertId)return;setClosingAlertId(id);setAlertsError("");
     try{
       const closed=await window.PIMSI_BACKEND.closeAlert(id);
-      setBackendAlerts(prev=>prev.map(a=>a.id===id?{...a,status:closed.status}:a));
-      addAudit("Closed danger alert",closed.title+" · "+closed.state+", "+closed.country+" · status: closed · recorded in audit log");
+      setBackendAlerts(prev=>prev.map(a=>a.id===id?{...a,status:closed.status,treated:true,treatedAt:closed.treatedAt||new Date().toISOString(),treatedBy:user?.email||"Admin"}:a));
+      addAudit("Cleared treated danger alert",closed.title+" · "+closed.state+", "+closed.country+" · status: closed · count + bell cleared · history/audit retained");
       await refreshAlerts();await refreshAudit();
-    }catch(e){setAlertsError(e.message||"Could not close alert.");await refreshAlerts();}
+    }catch(e){setAlertsError(e.message||"Could not clear treated alert.");await refreshAlerts();}
     finally{setClosingAlertId(null);}
   };
   const createBackendAlert=async()=>{if(alertBusy)return;setAlertBusy(true);setAlertsError("");try{const a=await window.PIMSI_BACKEND.createAlert(alertForm);addAudit("Created danger alert",a.title+" · "+a.state+", "+a.country+" · severity "+a.severity+" · recorded in audit log");setAlertForm(f=>({...f,title:"",message:""}));await refreshAlerts();await refreshAudit();}catch(e){setAlertsError(e.message||"Could not create alert.");}finally{setAlertBusy(false);}};
   /* Kill-switch local record (this browser). Server alerts are in the Worker Safety Map above. */
   const [dangerAlerts,setDangerAlerts]=useState(()=>{try{const a=JSON.parse(localStorage.getItem("pimsi_killswitch_alerts_v1")||"[]");return Array.isArray(a)?a:[];}catch(e){return[]}});
-  const ackDanger=(id)=>{setDangerAlerts(prev=>{const next=prev.map(a=>a.id===id?{...a,status:"ACKNOWLEDGED"}:a);try{localStorage.setItem("pimsi_killswitch_alerts_v1",JSON.stringify(next));}catch(e){}return next;});addAudit("Acknowledged kill-switch danger alert (local)","Alert "+id+" · browser record");};
+  const ackDanger=(id)=>{setDangerAlerts(prev=>{const next=prev.map(a=>a.id===id?{...a,status:"ACKNOWLEDGED"}:a);try{localStorage.setItem("pimsi_killswitch_alerts_v1",JSON.stringify(next));}catch(e){}return next;});addAudit("Cleared treated kill-switch danger alert (local)","Alert "+id+" · browser record · history retained");};
   /* Worker safety map — consented duty location, OWN organisation only
      (is_org_admin RLS). Off-duty workers never appear here. */
   const [workerLoc,setWorkerLoc]=useState(null);
@@ -7726,9 +7812,9 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   const ackSafety=async(id)=>{
     if(ackingSafetyId)return;setAckingSafetyId(id);setWorkerLocError("");
     try{await window.PIMSI_BACKEND.ackSafetyEvent(id);
-      addAudit("Acknowledged worker safety alert","Safety event "+id+" · own organisation · recorded in audit log");
+      addAudit("Cleared treated worker safety alert","Safety event "+id+" · own organisation · bell cleared · history/audit retained");
       await refreshWorkerLoc();await refreshAudit();
-    }catch(e){setWorkerLocError(e.message||"Could not acknowledge safety alert.");await refreshWorkerLoc();}
+    }catch(e){setWorkerLocError(e.message||"Could not clear treated safety alert.");await refreshWorkerLoc();}
     finally{setAckingSafetyId(null);}
   };
   /* Billing — owner sees all orgs/revenue; org Admin own org only, totals
@@ -8052,7 +8138,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
         <div className="admin-section-hdr">⚠ ALERTS · LIVE</div>
         <div style={{padding:"14px 18px",display:"grid",gap:10}}>
           <div className="admin-section-hdr" style={{padding:"4px 0",color:"#f87171"}}>⚠ DANGER ALERTS · LIVE</div>
-          <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7}}>Danger alerts, latest 100. Acknowledging closes the alert and records it in the audit log. Active: <b style={{color:"#ef4444"}}>{backendAlerts.filter(a=>a.status==="ACTIVE").length}</b> · Field alerts below: <b style={{color:"#22d3ee"}}>{fieldAlertCount}</b>{emergencyFieldCount?<span style={{color:"#f87171"}}> · 🚨 {emergencyFieldCount} emergency field</span>:null}</div>
+          <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7}}>Danger alerts, latest 100. After treatment, clear it: count and bell clear, closed alert stays below as history with audit. Active: <b style={{color:"#ef4444"}}>{backendAlerts.filter(a=>a.status==="ACTIVE").length}</b> · Field alerts below: <b style={{color:"#22d3ee"}}>{fieldAlertCount}</b>{emergencyFieldCount?<span style={{color:"#f87171"}}> · 🚨 {emergencyFieldCount} emergency field</span>:null}</div>
           <div className="admin-stat-card" style={{"--accent":"#ef4444"}}>
             <div className="admin-section-hdr" style={{padding:"0 0 8px",color:"#f87171"}}>⚠ CREATE DANGER ALERT</div>
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:8}}>
@@ -8069,18 +8155,23 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",letterSpacing:1}}>{a.ts?new Date(a.ts).toLocaleString():"—"} · {a.status} · LIVE{a.severity?" · SEVERITY "+a.severity:""}</div>
             <div style={{fontFamily:"Rajdhani,sans-serif",fontSize:16,color:"#e2e8f0",marginTop:5}}>{a.title} — {a.state}, {a.country}</div>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7,marginTop:4}}>{a.message} · Created by: {a.login}</div>
-            {a.status==="ACTIVE"&&<button className="admin-btn admin-btn-primary" style={{marginTop:9}} disabled={closingAlertId===a.id} onClick={e=>{e.stopPropagation();ackBackendAlert(a.id);}}>{closingAlertId===a.id?"SAVING…":"✓ ACKNOWLEDGE"}</button>}
+            {a.status==="ACTIVE"
+              ?<button className="admin-btn admin-btn-primary" style={{marginTop:9}} disabled={closingAlertId===a.id} onClick={e=>{e.stopPropagation();ackBackendAlert(a.id);}}>{closingAlertId===a.id?"CLEARING…":"✓ TREATED — CLEAR"}</button>
+              :<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#34d399",fontWeight:800,marginTop:9}}>✓ TREATED / CLOSED{a.treatedAt?" · "+new Date(a.treatedAt).toLocaleString():""}{a.treatedBy?" · "+a.treatedBy:""} · history retained</div>}
           </div>))}
-          <div className="admin-section-hdr" style={{padding:"4px 0",color:"#22d3ee"}}>⬆ FIELD ALERTS · FIELD REPORTS & PINS · LIVE · {fieldAlertCount}</div>
-          <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7}}>Every synced field report and reported pin appears here and in the Analyst/Admin bell. <b style={{color:"#22d3ee"}}>NORMAL</b> = review in Alerts/Analytical. <b style={{color:"#f87171"}}>🚨 EMERGENCY</b> (severity 4–5, emergency pin share or kill switch) = Admin confirms and sends the official danger alert. <button className="admin-btn" disabled={fieldAlertsLoading} onClick={refreshFieldAlerts}>{fieldAlertsLoading?"↻ REFRESHING…":"↻ REFRESH"}</button>{fieldAlertsRefreshedAt&&<span key={fieldAlertsTick} style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}> Updated {fieldAlertsRefreshedAt} · {fieldAlertCount} field · {emergencyFieldCount} emergency · {fieldAlertCount-emergencyFieldCount} normal</span>}</div>
+          <div className="admin-section-hdr" style={{padding:"4px 0",color:"#22d3ee"}}>⬆ FIELD ALERTS · FIELD REPORTS & PINS · LIVE · {fieldAlertCount} OPEN{treatedFieldCount?" · ✓ "+treatedFieldCount+" TREATED":""}</div>
+          <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7}}>Every synced field report and reported pin appears here and in the Analyst/Admin bell. <b style={{color:"#22d3ee"}}>NORMAL</b> = review in Alerts/Analytical. <b style={{color:"#f87171"}}>🚨 EMERGENCY</b> (severity 4–5, emergency pin share or kill switch) = Admin confirms and sends the official danger alert. After treatment, <b style={{color:"#34d399"}}>✓ TREATED — CLEAR</b> removes it from the count and bell; the report/pin stays below as history. <button className="admin-btn" disabled={fieldAlertsLoading} onClick={refreshFieldAlerts}>{fieldAlertsLoading?"↻ REFRESHING…":"↻ REFRESH"}</button>{fieldAlertsRefreshedAt&&<span key={fieldAlertsTick} style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}> Updated {fieldAlertsRefreshedAt} · {fieldAlertCount} open · {emergencyFieldCount} emergency · {fieldAlertCount-emergencyFieldCount} normal · {treatedFieldCount} treated</span>}{fieldAlertCount>0&&<span> <button className="admin-btn admin-btn-primary" disabled={clearingAllField||!!clearingFieldId} onClick={clearAllFieldAlerts}>{clearingAllField?"CLEARING…":"✓ MARK ALL TREATED — CLEAR ("+fieldAlertCount+")"}</button></span>}</div>
           {fieldAlertsError&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#f87171",lineHeight:1.7}}>⚠ {fieldAlertsError}</div>}
-          {!fieldAlertsLoading&&!fieldAlertsError&&fieldAlertCount===0&&<div className="admin-stat-card" style={{"--accent":"#10b981",color:"#94a3b8",fontFamily:"Share Tech Mono,monospace"}}>No field reports or pins yet. Synced field alerts will appear here.</div>}
-          {fieldAlerts.filter(a=>a.kind==="FIELD PIN").map(a=>(<div key={"pin:"+a.id} className="admin-stat-card" title="Show on Overview map" onClick={()=>focusEmergencyMap({lat:a.lat,lng:a.lng,countryName:a.country,stateName:a.state,title:a.title,msg:a.notes||"",entityType:"map_pin",entityId:a.id})} style={{"--accent":a.urgency==="emergency"?"#ef4444":"#22d3ee",cursor:"pointer"}}>
-            <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:a.urgency==="emergency"?"#f87171":"#22d3ee",letterSpacing:1,fontWeight:900}}>{a.ts?new Date(a.ts).toLocaleString():"—"} · 📍 FIELD PIN · {a.urgency==="emergency"?"🚨 EMERGENCY":"NORMAL"}{a.severity?" · SEVERITY "+a.severity:""}</div>
+          {!fieldAlertsLoading&&!fieldAlertsError&&fieldAlertCount===0&&<div className="admin-stat-card" style={{"--accent":"#10b981",color:"#94a3b8",fontFamily:"Share Tech Mono,monospace"}}>No open field alerts. Treated history stays below when available; new synced field alerts will appear here.</div>}
+          {fieldAlerts.filter(a=>a.kind==="FIELD PIN").map(a=>(<div key={"pin:"+a.id} className="admin-stat-card" title="Show on Overview map" onClick={()=>focusEmergencyMap({lat:a.lat,lng:a.lng,countryName:a.country,stateName:a.state,title:a.title,msg:a.notes||"",entityType:"map_pin",entityId:a.id})} style={{"--accent":a.treated?"#64748b":a.urgency==="emergency"?"#ef4444":"#22d3ee",cursor:"pointer",opacity:a.treated?0.75:1}}>
+            <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:a.urgency==="emergency"?"#f87171":"#22d3ee",letterSpacing:1,fontWeight:900}}>{a.ts?new Date(a.ts).toLocaleString():"—"} · 📍 FIELD PIN · {a.treated?"✓ TREATED":a.urgency==="emergency"?"🚨 EMERGENCY":"NORMAL"}{a.severity?" · SEVERITY "+a.severity:""}</div>
             <div style={{fontFamily:"Rajdhani,sans-serif",fontSize:16,color:"#e2e8f0",marginTop:5}}>{a.title} — {[a.state,a.country].filter(Boolean).join(", ")}</div>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7,marginTop:4}}>{a.notes||"No notes."} · Reported by: {a.actor}</div>
+            {a.treated
+              ?<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#34d399",fontWeight:800,marginTop:9}}>✓ TREATED{a.treatedAt?" · "+new Date(a.treatedAt).toLocaleString():""}{a.treatedBy?" · "+a.treatedBy:""} · history retained</div>
+              :<button className="admin-btn admin-btn-primary" style={{marginTop:9}} disabled={clearingFieldId===a.id||clearingAllField} onClick={e=>{e.stopPropagation();clearFieldAlert(a);}}>{clearingFieldId===a.id?"CLEARING…":"✓ TREATED — CLEAR"}</button>}
           </div>))}
-          {fieldAlerts.some(a=>a.kind==="FIELD REPORT")&&<FieldUploadsTable records={fieldAlerts.filter(a=>a.kind==="FIELD REPORT")} bright={theme==="bright"}/>}
+          {fieldAlerts.some(a=>a.kind==="FIELD REPORT")&&<FieldUploadsTable records={fieldAlerts.filter(a=>a.kind==="FIELD REPORT")} bright={theme==="bright"} onClear={clearFieldAlert} clearingId={clearingFieldId}/>}
           <div className="admin-section-hdr" style={{padding:"4px 0",color:"#22d3ee"}}>◎ WORKER SAFETY MAP · LIVE · YOUR ORGANISATION ONLY</div>
           <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7}}>Consented duty location only: workers appear here only while ON DUTY (auto-off max 12h) and vanish off duty. Other organisations' workers are never shown. Pings kept 30 days. <button className="admin-btn" disabled={workerRefreshing} onClick={refreshWorkerLoc}>{workerRefreshing?"↻ REFRESHING…":"↻ REFRESH"}</button>{workerRefreshedAt&&<span key={workerRefreshTick} style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}> Updated {workerRefreshedAt} · {(workerLoc?.workers||[]).length} workers · {(workerLoc?.safetyEvents||[]).length} safety</span>}</div>
           {workerLocError&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#f87171",lineHeight:1.7}}>⚠ {workerLocError}</div>}
@@ -8090,7 +8181,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",letterSpacing:1}}>{new Date(e.ts).toLocaleString()} · OPEN · LIVE</div>
             <div style={{fontFamily:"Rajdhani,sans-serif",fontSize:16,color:"#e2e8f0",marginTop:5}}>🚨 {e.type==="pin_emergency"?"EMERGENCY FIELD PIN":e.type.replace(/_/g," ").toUpperCase()} — {e.name}</div>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7,marginTop:4}}>{e.lat!=null?((e.type==="pin_emergency"?"Exact pin GPS: ":"Last consented location: ")+e.lat.toFixed(5)+", "+e.lng.toFixed(5)+(e.accuracyM!=null?" · ±"+Math.round(e.accuracyM)+"m":"")+(e.locationAt?" · "+new Date(e.locationAt).toLocaleString():"")):"No location attached (worker was off duty)."}</div>
-            <button className="admin-btn admin-btn-primary" style={{marginTop:9}} disabled={ackingSafetyId===e.id} onClick={ev=>{ev.stopPropagation();ackSafety(e.id);}}>{ackingSafetyId===e.id?"SAVING…":"✓ ACKNOWLEDGE"}</button>
+            <button className="admin-btn admin-btn-primary" style={{marginTop:9}} disabled={ackingSafetyId===e.id} onClick={ev=>{ev.stopPropagation();ackSafety(e.id);}}>{ackingSafetyId===e.id?"CLEARING…":"✓ TREATED — CLEAR"}</button>
           </div>))}
           {workerLoc&&workerLoc.workers.length===0&&workerLoc.safetyEvents.length===0&&<div className="admin-stat-card" style={{"--accent":"#10b981",color:"#94a3b8",fontFamily:"Share Tech Mono,monospace"}}>No workers on duty in your organisation. Off-duty workers are not tracked.</div>}
           {workerLoc&&workerLoc.workers.map(w=>(<div key={w.id} className="admin-stat-card" title={w.status==="emergency"?"Show on Overview map":undefined} onClick={w.status==="emergency"?()=>focusEmergencyMap({lat:w.lat,lng:w.lng,title:"Emergency — "+w.name,label:w.name}):undefined} style={{"--accent":w.status==="emergency"?"#ef4444":w.stale?"#eab308":"#10b981",cursor:w.status==="emergency"?"pointer":undefined}}>
@@ -8105,7 +8196,9 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",letterSpacing:1}}>{a.ts?new Date(a.ts).toLocaleString():"—"} · {a.status||"OPEN"} · LOCAL</div>
             <div style={{fontFamily:"Rajdhani,sans-serif",fontSize:16,color:"#e2e8f0",marginTop:5}}>Kill switch used — {a.login||"field coordinator"}</div>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7,marginTop:4}}>{a.detail||"Field data wiped on this device."}{a.location?" · Location: "+a.location:" · Location: not provided"}</div>
-            {a.status!=="ACKNOWLEDGED"&&<button className="admin-btn admin-btn-primary" style={{marginTop:9}} onClick={e=>{e.stopPropagation();ackDanger(a.id);}}>✓ ACKNOWLEDGE</button>}
+            {a.status!=="ACKNOWLEDGED"
+              ?<button className="admin-btn admin-btn-primary" style={{marginTop:9}} onClick={e=>{e.stopPropagation();ackDanger(a.id);}}>✓ TREATED — CLEAR</button>
+              :<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#34d399",fontWeight:800,marginTop:9}}>✓ TREATED · history retained on this device</div>}
           </div>))}
           <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7}}>Network pending (offline / error nodes): <b style={{color:"#ef4444"}}>{pendingAlerts}</b> · Location: {continent?.name||"—"} / {country?.name||"—"} / {initialState?.name||"—"} · See Network Status on Overview.</div>
           {feed.filter(e=>e.alert).length===0?<div className="admin-stat-card" style={{"--accent":"#10b981",color:"#94a3b8",fontFamily:"Share Tech Mono,monospace"}}>No pending alerts.</div>:
