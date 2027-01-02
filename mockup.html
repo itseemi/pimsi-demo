@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PIMSI Mockup</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f4f2ee;color:#191919;font-size:15px}
+a{color:#0a66c2;text-decoration:none}.top{height:56px;background:#fff;border-bottom:1px solid #ddd;display:flex;align-items:center;gap:18px;padding:0 24px;position:sticky;top:0;z-index:5}
+.logo{font-size:24px;font-weight:800;color:#0a66c2;letter-spacing:-.5px}.search{flex:0 1 360px;background:#edf3f8;border:0;border-radius:4px;padding:10px 14px;font:inherit}.sp{flex:1}.iconbtn{border:0;background:none;font:inherit;font-weight:600;color:#444;cursor:pointer}.avatar{width:34px;height:34px;border-radius:50%;background:#0a66c2;color:#fff;display:grid;place-items:center;font-weight:700}
+.layout{max-width:1240px;margin:22px auto;padding:0 18px;display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:20px;align-items:start}
+.card{background:#fff;border:1px solid #ddd;border-radius:10px;overflow:hidden;margin-bottom:16px}.pad{padding:18px}.side{position:sticky;top:78px}.profile{text-align:center;padding:20px 14px;border-bottom:1px solid #e6e6e6}.bigav{width:72px;height:72px;border-radius:50%;background:#0a66c2;color:#fff;display:grid;place-items:center;font-size:28px;font-weight:800;margin:0 auto 10px}.muted{color:#666;font-size:13px;line-height:1.45}
+nav{padding:10px}nav button{width:100%;display:flex;gap:12px;align-items:center;border:0;background:none;padding:11px 12px;border-radius:7px;font:inherit;font-weight:600;color:#333;cursor:pointer;text-align:left}nav button:hover{background:#f3f3f3}nav button.active{background:#e8f3ff;color:#0a66c2}.badge{margin-left:auto;background:#cb112d;color:#fff;border-radius:999px;padding:1px 7px;font-size:12px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 6px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{padding:16px}.num{font-size:26px;font-weight:800}.label{color:#666;font-size:13px;margin-top:3px}
+.map{height:300px;background:linear-gradient(135deg,#dcecf7,#eef6ee);position:relative;overflow:hidden}.road{position:absolute;background:#fff;opacity:.9;transform:rotate(-18deg);height:14px;width:130%;left:-15%}.r1{top:80px}.r2{top:190px;transform:rotate(12deg)}.pin{position:absolute;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#0a66c2;border:3px solid #fff;box-shadow:0 2px 8px #0003}.pin.red{background:#cb112d}.pinlabel{position:absolute;background:#fff;border:1px solid #ddd;border-radius:6px;padding:5px 8px;font-size:12px;font-weight:700}
+.posthead{display:flex;gap:12px;align-items:center}.smallav{width:46px;height:46px;border-radius:50%;background:#5b7c99;color:#fff;display:grid;place-items:center;font-weight:800}.actions{display:flex;border-top:1px solid #e6e6e6;margin-top:14px;padding-top:8px}.actions button{flex:1;border:0;background:none;padding:9px;font:inherit;font-weight:700;color:#555;cursor:pointer;border-radius:6px}.actions button:hover{background:#f3f3f3}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #eee}.row:last-child{border:0}.pill{display:inline-block;background:#e8f3ff;color:#0a66c2;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}.danger{color:#cb112d;font-weight:800}.btn{background:#0a66c2;color:#fff;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}.btn2{background:#fff;color:#0a66c2;border:1px solid #0a66c2;border-radius:999px;padding:8px 15px;font:inherit;font-weight:700;cursor:pointer}
+.section{display:none}.section.on{display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.bar{height:9px;background:#e6e6e6;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#0a66c2}.note{background:#fff8e5;border:1px solid #f0d48a;padding:12px 14px;border-radius:8px;margin-bottom:16px}
+@media(max-width:900px){.layout{grid-template-columns:74px 1fr}.right{display:none}nav button span,.profile .muted,.profile h3{display:none}.stats{grid-template-columns:1fr 1fr}.search{display:none}}
+@media(max-width:600px){.layout{grid-template-columns:1fr;padding:0 10px}.side{position:static}nav{display:flex;overflow:auto}nav button{width:auto}.grid2{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="logo">PIMSI</div><input class="search" placeholder="Search places, reports, people"><div class="sp"></div><button class="iconbtn" onclick="show('home')">⌂ Home</button><button class="iconbtn">🔔 Alerts</button><button class="iconbtn">💬 Messages</button><div class="avatar">M</div></header>
+<div class="layout">
+<aside class="side"><div class="card"><div class="profile"><div class="bigav">M</div><h3>Murphy Itse</h3><div class="muted">Admin · Stride Resilience Global</div></div>
+<nav id="nav">
+<button class="active" data-s="home">⌂ <span>Home</span></button>
+<button data-s="map">◎ <span>Map</span></button>
+<button data-s="analysis">▥ <span>Analysis</span></button>
+<button data-s="thread">▤ <span>Thread</span><span class="badge">3</span></button>
+<button data-s="messages">💬 <span>Messages</span></button>
+<button data-s="field">⬆ <span>Field Reports</span><span class="badge">6</span></button>
+<button data-s="exchange">⇄ <span>Exchange</span></button>
+<button data-s="admin">⚙ <span>Admin</span></button>
+</nav></div>
+<div class="card pad"><h3>Categories</h3><div class="row"><span>Displacement</span><b>6.45M</b></div><div class="row"><span>Food</span><span class="pill">Live</span></div><div class="row"><span>Health</span><span class="pill">Live</span></div><div class="row"><span>Conflict</span><span class="danger">Delayed</span></div></div></aside>
+
+<main>
+<div class="note"><b>Mockup only.</b> Live PIMSI has not changed. Font: LinkedIn/X system style. One accent colour. Red only for emergency.</div>
+
+<section id="home" class="section on">
+<div class="card pad"><h1>Home</h1><div class="muted">Nigeria · Federal Capital Territory · Updated 19:00 WAT</div></div>
+<div class="stats">
+<div class="card stat"><div class="num">24</div><div class="label">Countries</div></div>
+<div class="card stat"><div class="num">6.45M</div><div class="label">IDPs tracked</div></div>
+<div class="card stat"><div class="num">52.1</div><div class="label">Rs · Gambela</div></div>
+<div class="card stat"><div class="num danger">0</div><div class="label">Critical alerts</div></div>
+</div>
+<div class="card"><div class="pad"><h2>Map</h2><div class="muted">One main map. Open full map when needed.</div></div><div class="map"><div class="road r1"></div><div class="road r2"></div><div class="pin" style="left:46%;top:48%"></div><div class="pinlabel" style="left:49%;top:43%">Abuja · FCT</div><div class="pin red" style="left:68%;top:30%"></div><div class="pinlabel" style="left:71%;top:25%">Field pin</div></div><div class="pad"><button class="btn" onclick="show('map')">Open map</button></div></div>
+<div class="card pad"><div class="posthead"><div class="smallav">F</div><div><h3>Field report · FCT</h3><div class="muted">Displacement · 2h ago</div></div></div><p>New arrivals reported near Bwari. Admin review pending.</p><div class="actions"><button>Like</button><button>Comment</button><button>Share</button><button>Send DM</button></div></div>
+</section>
+
+<section id="map" class="section"><div class="card pad"><h1>Map</h1><div class="muted">Field pins · Facilities · Roads</div></div><div class="card"><div class="map" style="height:520px"><div class="road r1"></div><div class="road r2"></div><div class="pin" style="left:46%;top:48%"></div><div class="pinlabel" style="left:49%;top:43%">Abuja</div></div></div></section>
+
+<section id="analysis" class="section"><div class="card pad"><h1>Analysis</h1><div class="muted">Rs score and source dates. No long narration.</div></div><div class="grid2">
+<div class="card pad"><h2>Gambela · Rs 52.1</h2><p class="muted">Elevated · 6/6 inputs · Validation in progress</p><div class="row"><span>Conflict</span><b>22%</b></div><div class="bar"><i style="width:62%"></i></div><div class="row"><span>Displacement</span><b>20%</b></div><div class="bar"><i style="width:58%"></i></div><div class="row"><span>Food</span><b>18%</b></div><div class="bar"><i style="width:66%"></i></div></div>
+<div class="card pad"><h2>Sources</h2><div class="row"><span>UNHCR</span><span>Live</span></div><div class="row"><span>FEWS NET</span><span>Live</span></div><div class="row"><span>WHO</span><span>Live</span></div><div class="row"><span>GDELT</span><span class="danger">Delayed</span></div><p><button class="btn">Approve & notify Admin</button></p></div>
+</div></section>
+
+<section id="thread" class="section"><div class="card pad"><h1>Thread</h1><div class="muted">Public updates. Exact field GPS hidden.</div></div>
+<div class="card pad"><div class="posthead"><div class="smallav">A</div><div><h3>Anonymous field report</h3><div class="muted">FCT, Nigeria · 10m</div></div></div><p>Checkpoint reported in Bwari area.</p><div class="actions"><button>Like</button><button>Comment</button><button>Repost</button></div></div>
+<div class="card pad"><input class="search" style="width:100%;max-width:none" placeholder="Write a post"><p><button class="btn">Post</button></p></div></section>
+
+<section id="messages" class="section"><div class="card pad"><h1>Messages</h1><div class="muted">Private. Exact pin only to chosen person.</div></div><div class="card pad"><div class="row"><span><b>Field Test</b><br><span class="muted">Pin received, thank you.</span></span><span class="muted">18:42</span></div><div class="row"><span><b>Admin</b><br><span class="muted">Review the FCT report.</span></span><span class="muted">17:10</span></div></div></section>
+
+<section id="field" class="section"><div class="card pad"><h1>Field Reports</h1><div class="muted">Open reports first. Treated reports hidden.</div></div><div class="card pad"><div class="row"><span><b>Conflict / insecurity</b><br><span class="muted">Borno · Dec 31, 9:49 PM</span></span><button class="btn2">Treated — clear</button></div><div class="row"><span><b>Displacement</b><br><span class="muted">FCT · Dec 31, 5:18 PM</span></span><button class="btn2">Treated — clear</button></div></div></section>
+
+<section id="exchange" class="section"><div class="card pad"><h1>Exchange</h1><div class="muted">Barter and market prices.</div></div><div class="grid2"><div class="card pad"><h2>Barter</h2><div class="row"><span>Water kits</span><span class="pill">Open</span></div><div class="row"><span>Food packs</span><span class="pill">Open</span></div></div><div class="card pad"><h2>Market</h2><div class="row"><span>Maize</span><b>—</b></div><div class="row"><span>Rice</span><b>—</b></div></div></div></section>
+
+<section id="admin" class="section"><div class="card pad"><h1>Admin</h1><div class="muted">Approvals, alerts, users, billing.</div></div><div class="card pad"><div class="row"><span>Pending approvals</span><b>0</b></div><div class="row"><span>Open field alerts</span><b>6</b></div><div class="row"><span>Users</span><b>2</b></div><div class="row"><span>Billing</span><span>Manual invoice</span></div></div></section>
+</main>
+
+<aside class="right side"><div class="card pad"><h2>Needs attention</h2><div class="row"><span>Field alerts</span><b>6 open</b></div><div class="row"><span>Approvals</span><b>0</b></div><div class="row"><span>Conflict feed</span><span class="danger">Delayed</span></div></div>
+<div class="card pad"><h2>Quick actions</h2><p><button class="btn" style="width:100%">Report field pin</button></p><p><button class="btn2" style="width:100%">Create danger alert</button></p><p><button class="btn2" style="width:100%">Approve new user</button></p></div>
+<div class="card pad"><h2>Design rules</h2><div class="row"><span>Font</span><b>System</b></div><div class="row"><span>Colours</span><b>Blue + grey</b></div><div class="row"><span>Emergency</span><span class="danger">Red only</span></div><div class="row"><span>Map</span><b>One main map</b></div></div></aside>
+</div>
+<script>
+function show(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('on',x.id===id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.s===id));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+</script></body></html>
