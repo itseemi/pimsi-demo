@@ -945,18 +945,52 @@ window.PIMSI_BACKEND={
     if(r.error)throw new Error("No PIMSI profile for this account. Ask Admin to approve/create your profile.");
     this.profile=r.data;return r.data;
   },
+  /* Self-heal sign-ups confirmed by email: older flow returned before
+     creating the pending profile, so Admin queue stayed empty forever.
+     Metadata saved at sign-up recreates the pending profile/org here;
+     status is always pending (RLS enforces it) — never auto-approved. */
+  ensurePendingProfile:async function(user){
+    var db=this.requireDb();var meta=(user&&user.user_metadata)||{};
+    var role=String(meta.pimsi_role||"");
+    if(["field","coordinator","analyst","admin","solo_analyst"].indexOf(role)<0)return null;
+    var solo=role==="solo_analyst";var orgId=null;
+    var orgName=String(meta.organisation||"").trim();
+    if(!solo&&orgName){
+      var o=await db.from("organisations").insert({name:orgName,status:"pending"}).select("id").single();
+      if(!o.error&&o.data)orgId=o.data.id;
+      /* duplicate org name: profile still created pending; Admin links/verifies */
+    }
+    var ins=await db.from("profiles").insert({id:user.id,full_name:String(meta.full_name||user.email||"PIMSI user").trim(),email:user.email,role:solo?"analyst":this.dbRole(role),organisation_id:orgId,status:"pending"});
+    if(ins.error)throw new Error("No PIMSI profile for this account. Ask Admin to approve/create your profile.");
+    var r=await db.from("profiles").select("*").eq("id",user.id).single();
+    if(r.error)throw new Error("Profile created pending Admin approval. You cannot sign in until approved.");
+    this.profile=r.data;return r.data;
+  },
   login:async function(email,password){
     var db=this.requireDb();var r=await db.auth.signInWithPassword({email:email.trim(),password:password});
-    if(r.error)throw r.error;var p=await this.currentProfile();
+    if(r.error)throw r.error;
+    var p=null;
+    try{p=await this.currentProfile();}
+    catch(e){p=await this.ensurePendingProfile(r.data.user);if(!p)throw e;}
+
     if(!p)throw new Error("Login failed — no active session.");
     if(p.status!=="approved"){await db.auth.signOut();this.profile=null;throw new Error("Account is "+p.status+" — Admin approval required before access.");}
     return p;
   },
   signup:async function(name,org,email,password,role){
-    var db=this.requireDb();var r=await db.auth.signUp({email:email.trim(),password:password});
+    var db=this.requireDb();
+    /* Save sign-up details in auth metadata FIRST: when email confirmation
+       is on there is no session yet, and the old flow returned before
+       creating the pending profile — Admin approval queue stayed empty.
+       The DB trigger (signup-approval-schema.sql) creates the pending
+       profile/org from this metadata; login self-heals as fallback. */
+    var r=await db.auth.signUp({email:email.trim(),password:password,options:{data:{full_name:name.trim(),organisation:String(org||"").trim(),pimsi_role:role}}});
     if(r.error)throw r.error;
-    if(!r.data.session||!r.data.user)return "Check your email to confirm the account, then Admin approval is required.";
+    if(!r.data.session||!r.data.user)return "Check your email to confirm the account. After confirming, sign in once — your account then appears pending Admin approval. You cannot access PIMSI until approved.";
     var solo=role==="solo_analyst";
+    /* Trigger may already have created the profile; only insert if missing. */
+    var existing=await db.from("profiles").select("id,status").eq("id",r.data.user.id).maybeSingle();
+    if(existing&&existing.data){await db.auth.signOut();this.profile=null;return "Account created — pending Admin approval. You cannot sign in until approved.";}
     var orgId=null;
     if(!solo){
       var o=await db.from("organisations").insert({name:String(org||"").trim(),status:"pending"}).select("id").single();
@@ -7451,6 +7485,13 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   useEffect(()=>{const refresh=()=>setBackendUploadTick(v=>v+1);window.addEventListener("pimsi:backend-uploads",refresh);window.PIMSI_BACKEND.fetchUploads().then(refresh).catch(()=>{});return()=>window.removeEventListener("pimsi:backend-uploads",refresh);},[]);
   const adminCountryOptions=continent?(COUNTRIES[continent.id]||[]):[];
   const adminStateOptions=country?(getStates(country.name)):[];
+  const adminSelectedState=adminStateOptions.find(st=>st.name===initialState?.name)||adminStateOptions[0]||initialState||null;
+  const adminMapFocus=(()=>{
+    if(country?.name==="Nigeria"&&adminSelectedState?.name==="Federal Capital Territory")return{lat:9.07,lng:7.48,zoom:8,label:"Federal Capital Territory, Nigeria"};
+    if(adminSelectedState&&Number.isFinite(Number(adminSelectedState.lat))&&Number.isFinite(Number(adminSelectedState.lng)))return{lat:Number(adminSelectedState.lat),lng:Number(adminSelectedState.lng),zoom:7,label:[adminSelectedState.name,country?.name].filter(Boolean).join(", ")};
+    if(country&&Number.isFinite(Number(country.lat))&&Number.isFinite(Number(country.lng)))return{lat:Number(country.lat),lng:Number(country.lng),zoom:5,label:country.name};
+    return{lat:9.07,lng:7.48,zoom:5,label:"Federal Capital Territory, Nigeria"};
+  })();
   const adminRiskColor=rs=>rs>=80?"#f87171":rs>=50?"#facc15":"#4ade80";
   const adminSelectBase={minWidth:0,minHeight:36,padding:"7px 8px",borderRadius:6,fontFamily:"Share Tech Mono,monospace",fontSize:14,fontWeight:700,cursor:"pointer"};
   /* Audit log — Supabase audit_log; existing row design preserved. */
@@ -7470,13 +7511,13 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   /* Organisation approval queue — Supabase pending profiles/organisations; existing card design preserved. */
   const [orgQueue,setOrgQueue]=useState([]);
   const [orgQueueLoading,setOrgQueueLoading]=useState(true);
-  const [orgQueueError,setOrgQueueError]=useState("");
+  const [orgQueueError,setOrgQueueError]=useState("");const [orgQueueRefreshedAt,setOrgQueueRefreshedAt]=useState("");const [orgQueueTick,setOrgQueueTick]=useState(0);
   const [decidingOrgId,setDecidingOrgId]=useState(null);
   const refreshOrgQueue=useCallback(async()=>{
     setOrgQueueLoading(true);
-    try{setOrgQueue(await window.PIMSI_BACKEND.fetchApprovalQueue());setOrgQueueError("");}
+    try{setOrgQueue([...(await window.PIMSI_BACKEND.fetchApprovalQueue())]);setOrgQueueError("");}
     catch(e){setOrgQueueError(e.message||"Could not load pending approvals.");}
-    finally{setOrgQueueLoading(false);}
+    finally{setOrgQueueRefreshedAt(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}));setOrgQueueTick(v=>v+1);setOrgQueueLoading(false);}
   },[]);
   useEffect(()=>{refreshOrgQueue();},[refreshOrgQueue]);
   useEffect(()=>{if(adminTab==="orgs")refreshOrgQueue();},[adminTab,refreshOrgQueue]);
@@ -7644,19 +7685,20 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
     const el=document.getElementById("admin-mesh-map");
     if(!el||!window.maplibregl)return;
     if(!meshMapRef.current||meshMapRef.current.getContainer()!==el){
-      meshMapRef.current=pimsiMlMap(el,[14,28],5);
+      meshMapRef.current=pimsiMlMap(el,[adminMapFocus.lat,adminMapFocus.lng],adminMapFocus.zoom);
+    }else{
+      try{meshMapRef.current.easeTo({center:[adminMapFocus.lng,adminMapFocus.lat],zoom:adminMapFocus.zoom,duration:700});}catch(e){}
     }
     meshMapRef.current._pimsiClear();
     const statusColors={live:"#10b981",delayed:"#eab308",offline:"#ef4444",never:"#64748b",disabled:"#475569"};
     const escHtml=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const pts=[];
     nodes.filter(n=>n.lat!=null&&n.lng!=null).forEach(n=>{
-      const col=statusColors[n.status]||"#475569";pts.push([n.lat,n.lng]);
+      const col=statusColors[n.status]||"#475569";
       meshMapRef.current._pimsiDot(n.lat,n.lng,col,8,`<b style="font-family:monospace">${escHtml(n.name)}</b><br>${escHtml(n.typeLabel)} · Status: <b style="color:${col}">${n.status.toUpperCase()}</b>${n.battery!=null?"<br>Battery: "+n.battery+"%":""}${n.pending!=null?"<br>Pending: "+n.pending+" records":""}<br>Last check-in: ${n.lastSync?new Date(n.lastSync).toLocaleString():"never"}`,null,n.shortId);
     });
-    if(pts.length)meshMapRef.current._pimsiFit(pts,10);
-    setTimeout(()=>{try{meshMapRef.current.resize();}catch(e){}},200);
-  },[adminTab,nodes,mapRefreshTick]);
+    meshMapRef.current._pimsiDot(adminMapFocus.lat,adminMapFocus.lng,"#38bdf8",7,`<b style="font-family:monospace">${escHtml(adminMapFocus.label)}</b><br>Selected Admin location`,null,adminMapFocus.label);
+    setTimeout(()=>{try{meshMapRef.current.resize();meshMapRef.current.easeTo({center:[adminMapFocus.lng,adminMapFocus.lat],zoom:adminMapFocus.zoom,duration:0});}catch(e){}},200);
+  },[adminTab,nodes,mapRefreshTick,adminMapFocus.lat,adminMapFocus.lng,adminMapFocus.zoom,adminMapFocus.label]);
 
   // G2 — Field-report velocity sparkline SVG
   const VelocityChart=()=>{
@@ -7714,6 +7756,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   useEffect(()=>{if(adminTab==="users")refreshUsers();},[adminTab,refreshUsers]);
   const toggleActive=async(u)=>{
     if(userBusy)return;
+    if(u.status==="pending"||u.status==="rejected"){setUsersError("New users are approved/rejected in ORG APPROVALS, not here. Users tab only suspends/reinstates approved accounts.");return;}
     const next=u.active?"suspended":"approved";
     setUserBusy(u.id);setUsersError("");
     try{
@@ -8002,12 +8045,12 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
       </div>)}
 
       {adminTab==="orgs"&&!isPhone&&(<div style={{flex:1,overflow:"auto"}}>
-        <div className="admin-section-hdr">⬡ ORGANISATION APPROVAL QUEUE · LIVE</div>
+        <div className="admin-section-hdr">⬡ USER &amp; ORGANISATION APPROVAL QUEUE · LIVE <button className="admin-btn" disabled={orgQueueLoading} onClick={refreshOrgQueue}>{orgQueueLoading?"↻ REFRESHING…":"↻ REFRESH"}</button>{orgQueueRefreshedAt&&<span key={orgQueueTick} style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}>Updated {orgQueueRefreshedAt} · {orgQueue.length} pending</span>}</div>
         <div style={{padding:"14px 18px",display:"grid",gap:10}}>
           <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7}}>Access rule: only verified NGOs, international humanitarian bodies and government organisations are approved. Decisions update the profile/organisation status and are recorded in the audit log. Verify registration evidence and organisation email domain before approving.</div>
           {orgQueueLoading&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8"}}>Loading pending approvals…</div>}
           {orgQueueError&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#f87171",lineHeight:1.7}}>⚠ {orgQueueError}</div>}
-          {!orgQueueLoading&&!orgQueueError&&orgQueue.length===0&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8"}}>No pending profiles or organisations.</div>}
+          {!orgQueueLoading&&!orgQueueError&&orgQueue.length===0&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8"}}>No pending profiles or organisations. Approved users leave this queue — see them in the USERS tab. New sign-ups appear here after email confirmation and one sign-in attempt.</div>}
           {orgQueue.map(o=>{const sc=o.status==="APPROVED"?"#10b981":o.status==="REJECTED"?"#ef4444":"#eab308";return(<div key={o.id} className="admin-stat-card" style={{"--accent":sc}}>
             <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",alignItems:"flex-start"}}>
               <div>
@@ -8047,10 +8090,10 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
               <span style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:u.online?"#10b981":"#64748b"}}>{u.online?"● ":""}{lastSeenLabel(u)}</span>
               <span style={{fontFamily:"Share Tech Mono,monospace",fontSize:11,color:u.active?"#10b981":"#ef4444",background:u.active?"#10b98114":"#ef444414",border:`1px solid ${u.active?"#10b98133":"#ef444433"}`,borderRadius:3,padding:"2px 6px",textAlign:"center"}}>{String(u.status||"").toUpperCase()}</span>
               <div style={{display:"flex",alignItems:"center",gap:8}}>
-                <div onClick={()=>toggleActive(u)} title={u.isOwner?"Owner account cannot be suspended":""} style={{width:40,height:20,borderRadius:10,background:u.active?"#10b981":"#1e293b",border:`1px solid ${u.active?"#10b981":"#334155"}`,cursor:"pointer",position:"relative",transition:"all .25s",flexShrink:0}}>
+                <div onClick={()=>toggleActive(u)} title={u.isOwner?"Owner account cannot be suspended":(u.status==="pending"||u.status==="rejected")?"Approve/reject in ORG APPROVALS":""} style={{width:40,height:20,borderRadius:10,background:u.active?"#10b981":"#1e293b",border:`1px solid ${u.active?"#10b981":"#334155"}`,cursor:(u.status==="pending"||u.status==="rejected")?"not-allowed":"pointer",opacity:(u.status==="pending"||u.status==="rejected")?.45:1,position:"relative",transition:"all .25s",flexShrink:0}}>
                   <div style={{position:"absolute",top:2,left:u.active?22:2,width:14,height:14,borderRadius:"50%",background:u.active?"#fff":"#475569",transition:"left .25s",boxShadow:"0 1px 3px rgba(0,0,0,0.4)"}}/>
                 </div>
-                <span style={{fontFamily:"Share Tech Mono,monospace",fontSize:11,color:u.active?"#10b981":"#ef4444",letterSpacing:1}}>{userBusy===u.id?"SAVING…":u.active?"ACTIVE ✓":"SUSPENDED ✗"}</span>
+                <span style={{fontFamily:"Share Tech Mono,monospace",fontSize:11,color:u.active?"#10b981":u.status==="pending"?"#eab308":"#ef4444",letterSpacing:1}}>{userBusy===u.id?"SAVING…":u.active?"ACTIVE ✓":u.status==="pending"?"PENDING — ORG APPROVALS":u.status==="rejected"?"REJECTED ✗":"SUSPENDED ✗"}</span>
               </div>
               <div>
                 <span style={{fontFamily:"Share Tech Mono,monospace",fontSize:11,color:u.online?"#10b981":"#64748b",background:u.online?"#10b98114":"#64748b14",border:`1px solid ${u.online?"#10b98133":"#64748b33"}`,borderRadius:3,padding:"3px 8px"}}>{u.online?"● ONLINE":u.presenceStatus?String(u.presenceStatus).toUpperCase():"NO PRESENCE"}</span>
