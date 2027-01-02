@@ -545,6 +545,10 @@ body.dark [style*="color:#1e293b"],body.dark [style*="color: #1e293b"],body.dark
 .admin-viewport .pimsi-bright-four [style*="color:#fbbf24"],.admin-viewport .pimsi-bright-four [style*="color: #fbbf24"]{color:#fde047!important;font-weight:900!important}
 .admin-viewport .pimsi-bright-four [style*="color:#ef4444"],.admin-viewport .pimsi-bright-four [style*="color: #ef4444"],
 .admin-viewport .pimsi-bright-four [style*="color:#f87171"],.admin-viewport .pimsi-bright-four [style*="color: #f87171"]{color:#fca5a5!important;font-weight:900!important}
+/* Four top stat cards readable (Murphy 2027-01-02): Field Reports 24H, Network Live, Pending Records, Org Approvals. Colour/weight only, no layout change. Direct child rules because inline hex colours serialise as rgb() and attribute selectors miss them. */
+.admin-viewport .admin-stat-grid .admin-stat-card{color:#ffffff!important}
+.admin-viewport .admin-stat-grid .admin-stat-card>div{color:#ffffff!important;font-weight:900!important;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.admin-viewport .admin-stat-grid .admin-stat-card>div:last-child{color:#f8fafc!important;font-weight:850!important}
 
 /* Ops Ecosystem visibility (Murphy 2027-01-01): Chat + PRX + Talent bigger,
    bolder, brighter. Layout/blueprint untouched. */
@@ -7163,9 +7167,9 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
         {lbl:"PENDING RECORDS",val:totalPending.toLocaleString(),unit:"reported by device check-ins",accent:"#eab308"},
         {lbl:"ORG APPROVALS",val:orgQueue.filter(o=>o.status==="PENDING").length,unit:`pending · ${backendAlerts.filter(a=>a.status==="ACTIVE").length+dangerAlerts.filter(a=>a.status!=="ACKNOWLEDGED").length} open danger alert(s)`,accent:"#8b5cf6"},
       ].map(({lbl,val,unit,accent})=>(<div key={lbl} className={"admin-stat-card"+((lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?" pimsi-bright-four":"")} style={{"--accent":accent,...((lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?{alignSelf:"start",padding:"10px 20px"}:{})}}>
-        <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:(lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?"#ffffff":"#475569",fontWeight:(lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?900:undefined,letterSpacing:2,marginBottom:6}}>{lbl}</div>
+        <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#ffffff",fontWeight:900,letterSpacing:2,marginBottom:6}}>{lbl}</div>
         <div style={{fontFamily:"Orbitron,monospace",fontSize:18,fontWeight:900,color:"#fff"}}>{val}</div>
-        <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:(lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?"#e2e8f0":"#334155",fontWeight:(lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?850:undefined,marginTop:4}}>{unit}</div>
+        <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#f8fafc",fontWeight:850,marginTop:4}}>{unit}</div>
       </div>))}
     </div>)}
 
