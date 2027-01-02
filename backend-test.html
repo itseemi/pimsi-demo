@@ -7145,7 +7145,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
         {lbl:"NETWORK · LIVE",val:`${liveCount} LIVE / ${nodes.length}`,unit:nodesError?"temporarily unavailable — see Network Status":`${delayedCount} delayed · ${offlineCount} offline or not seen yet${nodesOwner?" · all organisations":" · your organisation and data sources"}`,accent:"#10b981"},
         {lbl:"PENDING RECORDS",val:totalPending.toLocaleString(),unit:"reported by device check-ins",accent:"#eab308"},
         {lbl:"ORG APPROVALS",val:orgQueue.filter(o=>o.status==="PENDING").length,unit:`pending · ${backendAlerts.filter(a=>a.status==="ACTIVE").length+dangerAlerts.filter(a=>a.status!=="ACKNOWLEDGED").length} open danger alert(s)`,accent:"#8b5cf6"},
-      ].map(({lbl,val,unit,accent})=>(<div key={lbl} className="admin-stat-card" style={{"--accent":accent,...((lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?{alignSelf:"start",padding:"10px 20px"}:{})}}}>
+      ].map(({lbl,val,unit,accent})=>(<div key={lbl} className="admin-stat-card" style={{"--accent":accent,...((lbl==="PENDING RECORDS"||lbl==="ORG APPROVALS")?{alignSelf:"start",padding:"10px 20px"}:{})}}>
         <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#475569",letterSpacing:2,marginBottom:6}}>{lbl}</div>
         <div style={{fontFamily:"Orbitron,monospace",fontSize:18,fontWeight:900,color:"#fff"}}>{val}</div>
         <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#334155",marginTop:4}}>{unit}</div>
