@@ -763,6 +763,115 @@ body.dark [style*="color:#1e293b"],body.dark [style*="color: #1e293b"],body.dark
 .theme-bright .ana-tools svg line[stroke="#1e293b"]{stroke:#cbd5e1!important}
 .theme-dark .ana-tools canvas{background:#1a2742!important}
 .theme-bright .ana-tools canvas{background:#ffffff!important}
+
+/* Admin page follows DARK/BRIGHT (Murphy 2027-01-02): header toggle + all Admin panels/cards/tables/controls. Colour only; blueprint/layout preserved. */
+.admin-viewport.theme-dark{background:#1a2742!important;color:#e2e8f0!important;color-scheme:dark}
+.admin-viewport.theme-bright{background:#f0f4ff!important;color:#0f172a!important;filter:none!important;color-scheme:light}
+.admin-viewport .theme-toggle{flex-shrink:0;font-weight:900}
+.admin-viewport.theme-dark .theme-toggle{background:#16233f!important;border-color:#334155!important;color:#e2e8f0!important}
+.admin-viewport.theme-bright .theme-toggle{background:#ffffff!important;border-color:#cbd5e1!important;color:#1e293b!important}
+.admin-viewport.theme-bright>div:first-child{background:rgba(255,255,255,.97)!important;border-bottom-color:#cbd5e1!important;color:#0f172a!important}
+.admin-viewport.theme-bright .admin-stat-card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important;box-shadow:0 2px 10px rgba(15,23,42,.08)}
+.admin-viewport.theme-bright .admin-section-hdr{color:#0369a1!important;border-bottom-color:#cbd5e1!important}
+.admin-viewport.theme-bright .admin-btn{background:#ffffff!important;border-color:#cbd5e1!important;color:#1e293b!important}
+.admin-viewport.theme-bright .admin-btn:hover{border-color:#2563eb!important;color:#1d4ed8!important}
+.admin-viewport.theme-bright .admin-btn-primary{background:#2563eb!important;border-color:#2563eb!important;color:#ffffff!important}
+.admin-viewport.theme-bright .admin-btn-danger{background:#fee2e2!important;border-color:#ef4444!important;color:#991b1b!important}
+.admin-viewport.theme-bright input,.admin-viewport.theme-bright select,.admin-viewport.theme-bright textarea{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}
+.admin-viewport.theme-bright input::placeholder,.admin-viewport.theme-bright textarea::placeholder{color:#64748b!important}
+.admin-viewport.theme-bright select option{background:#ffffff!important;color:#0f172a!important}
+.admin-viewport.theme-bright table{color:#0f172a!important}
+.admin-viewport.theme-bright th{background:#dbeafe!important;color:#0f172a!important}
+.admin-viewport.theme-bright td{border-top-color:#cbd5e1!important}
+.admin-viewport.theme-bright .admin-feed-row,.admin-viewport.theme-bright .admin-mesh-row{border-bottom-color:#e2e8f0!important;color:#1e293b!important}
+.admin-viewport.theme-bright .admin-feed-row:hover,.admin-viewport.theme-bright .admin-mesh-row:hover{background:#eff6ff!important}
+.admin-viewport.theme-bright .emergency-panel{background:#fff7ed!important;color:#7c2d12!important}
+.admin-viewport.theme-bright .admin-stat-grid .admin-stat-card,.admin-viewport.theme-bright .admin-stat-grid .admin-stat-card>div,.admin-viewport.theme-bright .admin-stat-grid .admin-stat-card>div:last-child{color:#0f172a!important;text-shadow:none!important}
+.admin-viewport.theme-bright .pimsi-bright-four,.admin-viewport.theme-bright .pimsi-bright-four b,.admin-viewport.theme-bright .pimsi-bright-four strong,.admin-viewport.theme-bright .pimsi-bright-four th{color:#0f172a!important;text-shadow:none!important}
+.admin-viewport.theme-bright .pimsi-bright-four .admin-section-hdr{color:#0369a1!important;text-shadow:none!important}
+/* Inline dark Admin surfaces become light in BRIGHT (hex + browser-serialised rgb/rgba forms). */
+.admin-viewport.theme-bright [style*="background:#1a2742"],.admin-viewport.theme-bright [style*="background: rgb(26, 39, 66)"],
+.admin-viewport.theme-bright [style*="background:#1e2c4a"],.admin-viewport.theme-bright [style*="background: rgb(30, 44, 74)"],
+.admin-viewport.theme-bright [style*="background:#203152"],.admin-viewport.theme-bright [style*="background: rgb(32, 49, 82)"],
+.admin-viewport.theme-bright [style*="background:#223354"],.admin-viewport.theme-bright [style*="background: rgb(34, 51, 84)"],
+.admin-viewport.theme-bright [style*="background:#24365a"],.admin-viewport.theme-bright [style*="background: rgb(36, 54, 90)"],
+.admin-viewport.theme-bright [style*="background:#16233f"],.admin-viewport.theme-bright [style*="background: rgb(22, 35, 63)"],
+.admin-viewport.theme-bright [style*="background:#131c2e"],.admin-viewport.theme-bright [style*="background: rgb(19, 28, 46)"],
+.admin-viewport.theme-bright [style*="background:#1a2a4a"],.admin-viewport.theme-bright [style*="background: rgb(26, 42, 74)"],
+.admin-viewport.theme-bright [style*="background:#111c33"],.admin-viewport.theme-bright [style*="background: rgb(17, 28, 51)"],
+.admin-viewport.theme-bright [style*="background:#06080d"],.admin-viewport.theme-bright [style*="background: rgb(6, 8, 13)"],
+.admin-viewport.theme-bright [style*="background:#0f172a"],.admin-viewport.theme-bright [style*="background: rgb(15, 23, 42)"],
+.admin-viewport.theme-bright [style*="background:#1e293b"],.admin-viewport.theme-bright [style*="background: rgb(30, 41, 59)"]{background:#ffffff!important}
+.admin-viewport.theme-bright [style*="background:#1e3a5f"],.admin-viewport.theme-bright [style*="background: rgb(30, 58, 95)"]{background:#dbeafe!important}
+.admin-viewport.theme-bright [style*="background:#134e4a"],.admin-viewport.theme-bright [style*="background: rgb(19, 78, 74)"]{background:#ccfbf1!important}
+.admin-viewport.theme-bright [style*="background:#312e81"],.admin-viewport.theme-bright [style*="background: rgb(49, 46, 129)"]{background:#ede9fe!important}
+.admin-viewport.theme-bright [style*="background:#7f1d1d"],.admin-viewport.theme-bright [style*="background: rgb(127, 29, 29)"]{background:#fee2e2!important}
+.admin-viewport.theme-bright [style*="background:#2a1a12"],.admin-viewport.theme-bright [style*="background: rgb(42, 26, 18)"]{background:#fff7ed!important}
+/* Inline pale Admin text becomes readable dark/deep text in BRIGHT. */
+.admin-viewport.theme-bright [style*="color:#ffffff"],.admin-viewport.theme-bright [style*="color: rgb(255, 255, 255)"],
+.admin-viewport.theme-bright [style*="color:#f8fafc"],.admin-viewport.theme-bright [style*="color: rgb(248, 250, 252)"],
+.admin-viewport.theme-bright [style*="color:#e2e8f0"],.admin-viewport.theme-bright [style*="color: rgb(226, 232, 240)"],
+.admin-viewport.theme-bright [style*="color:#cbd5e1"],.admin-viewport.theme-bright [style*="color: rgb(203, 213, 225)"],
+.admin-viewport.theme-bright [style*="color:#bfdbfe"],.admin-viewport.theme-bright [style*="color: rgb(191, 219, 254)"]{color:#0f172a!important;text-shadow:none!important}
+.admin-viewport.theme-bright [style*="color:#94a3b8"],.admin-viewport.theme-bright [style*="color: rgb(148, 163, 184)"],
+.admin-viewport.theme-bright [style*="color:#64748b"],.admin-viewport.theme-bright [style*="color: rgb(100, 116, 139)"],
+.admin-viewport.theme-bright [style*="color:#475569"],.admin-viewport.theme-bright [style*="color: rgb(71, 85, 105)"],
+.admin-viewport.theme-bright [style*="color:#334155"],.admin-viewport.theme-bright [style*="color: rgb(51, 65, 85)"]{color:#475569!important}
+.admin-viewport.theme-bright [style*="color:#7dd3fc"],.admin-viewport.theme-bright [style*="color: rgb(125, 211, 252)"],
+.admin-viewport.theme-bright [style*="color:#22d3ee"],.admin-viewport.theme-bright [style*="color: rgb(34, 211, 238)"],
+.admin-viewport.theme-bright [style*="color:#06b6d4"],.admin-viewport.theme-bright [style*="color: rgb(6, 182, 212)"]{color:#0369a1!important}
+.admin-viewport.theme-bright [style*="color:#f87171"],.admin-viewport.theme-bright [style*="color: rgb(248, 113, 113)"],
+.admin-viewport.theme-bright [style*="color:#fca5a5"],.admin-viewport.theme-bright [style*="color: rgb(252, 165, 165)"],
+.admin-viewport.theme-bright [style*="color:#ef4444"],.admin-viewport.theme-bright [style*="color: rgb(239, 68, 68)"],
+.admin-viewport.theme-bright [style*="color:#fecaca"],.admin-viewport.theme-bright [style*="color: rgb(254, 202, 202)"]{color:#b91c1c!important}
+.admin-viewport.theme-bright [style*="color:#10b981"],.admin-viewport.theme-bright [style*="color: rgb(16, 185, 129)"],
+.admin-viewport.theme-bright [style*="color:#34d399"],.admin-viewport.theme-bright [style*="color: rgb(52, 211, 153)"]{color:#047857!important}
+.admin-viewport.theme-bright [style*="color:#eab308"],.admin-viewport.theme-bright [style*="color: rgb(234, 179, 8)"],
+.admin-viewport.theme-bright [style*="color:#fde047"],.admin-viewport.theme-bright [style*="color: rgb(253, 224, 71)"],
+.admin-viewport.theme-bright [style*="color:#fbbf24"],.admin-viewport.theme-bright [style*="color: rgb(251, 191, 36)"]{color:#854d0e!important}
+.admin-viewport.theme-bright [style*="color:#c4b5fd"],.admin-viewport.theme-bright [style*="color: rgb(196, 181, 253)"],
+.admin-viewport.theme-bright [style*="color:#8b5cf6"],.admin-viewport.theme-bright [style*="color: rgb(139, 92, 246)"]{color:#6d28d9!important}
+.admin-viewport.theme-bright [style*="color:#fed7aa"],.admin-viewport.theme-bright [style*="color: rgb(254, 215, 170)"]{color:#9a3412!important}
+.admin-viewport.theme-bright [style*="rgb(43, 64, 102)"],.admin-viewport.theme-bright [style*="rgb(30, 41, 59)"],
+.admin-viewport.theme-bright [style*="rgb(8, 14, 26)"],.admin-viewport.theme-bright [style*="#2b4066"],
+.admin-viewport.theme-bright [style*="#1e293b"],.admin-viewport.theme-bright [style*="#080e1a"]{border-color:#cbd5e1!important}
+.admin-viewport.theme-bright .admin-btn-primary{color:#ffffff!important}
+.admin-viewport.theme-bright .admin-btn-danger{color:#991b1b!important}
+/* Admin Users table fonts visible + bold in both themes (Murphy 2027-01-02). Colour/weight only; layout preserved. */
+.admin-viewport .admin-users-panel,.admin-viewport .admin-users-panel span,.admin-viewport .admin-users-panel div,.admin-viewport .admin-users-panel input{font-weight:800!important}
+.admin-viewport .admin-users-panel .admin-section-hdr{font-weight:900!important}
+.admin-viewport.theme-dark .admin-users-panel{color:#f8fafc!important}
+.admin-viewport.theme-dark .admin-users-panel .admin-section-hdr{color:#bae6fd!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.admin-viewport.theme-dark .admin-users-head span,.admin-viewport.theme-dark .admin-users-count,.admin-viewport.theme-dark .admin-users-foot{color:#ffffff!important;font-weight:900!important;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.admin-viewport.theme-dark .admin-users-row>span:nth-child(1){color:#ffffff!important;font-weight:900!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.admin-viewport.theme-dark .admin-users-row>span:nth-child(1)>span{color:#e2e8f0!important;font-weight:850!important}
+.admin-viewport.theme-dark .admin-users-row>span:nth-child(2){color:#f1f5f9!important;font-weight:850!important}
+.admin-viewport.theme-dark .admin-users-row>span:nth-child(4)[style*="rgb(100, 116, 139)"],.admin-viewport.theme-dark .admin-users-row>div:nth-child(7) span[style*="rgb(100, 116, 139)"]{color:#e2e8f0!important;font-weight:900!important}
+.admin-viewport.theme-dark .admin-users-panel [style*="rgb(139, 92, 246)"]{color:#c4b5fd!important;font-weight:900!important}
+.admin-viewport.theme-dark .admin-users-panel [style*="rgb(6, 182, 212)"]{color:#67e8f9!important;font-weight:900!important}
+.admin-viewport.theme-dark .admin-users-panel [style*="rgb(59, 130, 246)"]{color:#93c5fd!important;font-weight:900!important}
+.admin-viewport.theme-dark .admin-users-panel [style*="rgb(16, 185, 129)"]{color:#34d399!important;font-weight:900!important}
+.admin-viewport.theme-dark .admin-users-panel [style*="rgb(239, 68, 68)"]{color:#fca5a5!important;font-weight:900!important}
+.admin-viewport.theme-dark .admin-users-panel [style*="rgb(148, 163, 184)"]{color:#e2e8f0!important;font-weight:850!important}
+.admin-viewport.theme-dark .admin-users-panel [style*="rgb(248, 113, 113)"]{color:#fca5a5!important;font-weight:900!important}
+.admin-viewport.theme-dark .admin-users-panel input{color:#ffffff!important;font-weight:850!important}
+.admin-viewport.theme-dark .admin-users-panel input::placeholder{color:#cbd5e1!important;font-weight:800!important}
+.admin-viewport.theme-bright .admin-users-panel{color:#0f172a!important}
+.admin-viewport.theme-bright .admin-users-panel .admin-section-hdr{color:#0369a1!important;text-shadow:none!important}
+.admin-viewport.theme-bright .admin-users-head span,.admin-viewport.theme-bright .admin-users-count,.admin-viewport.theme-bright .admin-users-foot{color:#0f172a!important;font-weight:900!important;text-shadow:none!important}
+.admin-viewport.theme-bright .admin-users-row>span:nth-child(1){color:#0f172a!important;font-weight:900!important;text-shadow:none!important}
+.admin-viewport.theme-bright .admin-users-row>span:nth-child(1)>span{color:#334155!important;font-weight:850!important}
+.admin-viewport.theme-bright .admin-users-row>span:nth-child(2){color:#1e293b!important;font-weight:850!important}
+.admin-viewport.theme-bright .admin-users-row>span:nth-child(4)[style*="rgb(100, 116, 139)"],.admin-viewport.theme-bright .admin-users-row>div:nth-child(7) span[style*="rgb(100, 116, 139)"]{color:#334155!important;font-weight:900!important}
+.admin-viewport.theme-bright .admin-users-panel [style*="rgb(139, 92, 246)"]{color:#6d28d9!important;font-weight:900!important}
+.admin-viewport.theme-bright .admin-users-panel [style*="rgb(6, 182, 212)"]{color:#0369a1!important;font-weight:900!important}
+.admin-viewport.theme-bright .admin-users-panel [style*="rgb(59, 130, 246)"]{color:#1d4ed8!important;font-weight:900!important}
+.admin-viewport.theme-bright .admin-users-panel [style*="rgb(16, 185, 129)"]{color:#047857!important;font-weight:900!important}
+.admin-viewport.theme-bright .admin-users-panel [style*="rgb(239, 68, 68)"]{color:#b91c1c!important;font-weight:900!important}
+.admin-viewport.theme-bright .admin-users-panel [style*="rgb(148, 163, 184)"]{color:#334155!important;font-weight:850!important}
+.admin-viewport.theme-bright .admin-users-panel [style*="rgb(248, 113, 113)"]{color:#b91c1c!important;font-weight:900!important}
+.admin-viewport.theme-bright .admin-users-panel input{color:#0f172a!important;font-weight:850!important}
+.admin-viewport.theme-bright .admin-users-panel input::placeholder{color:#475569!important;font-weight:800!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -959,6 +1068,21 @@ window.PIMSI_BACKEND={
       .in("status",["active","verified"]).select("*").single();
     if(r.error)throw new Error("Pin was not cleared (not yours, already cleared, or access denied): "+r.error.message);
     return this.normalizeMapPin(r.data);
+  },
+  /* Field-pin OPS share (pin-share-schema.sql): one server action.
+     DM = exact pin to an accepted contact only. Thread = anonymous,
+     state/country only, no name/notes/GPS. Emergency also creates the
+     Admin danger alert + exact-GPS safety event; Normal creates neither. */
+  shareFieldPin:async function(pinId,channel,urgency,recipientId){
+    var db=this.requireDb();await this.requireApproved();
+    var r=await db.rpc("share_field_pin",{p_pin_id:String(pinId||""),
+      p_channel:channel,p_urgency:urgency,p_recipient_id:recipientId||null});
+    if(r.error){
+      if(/share_field_pin|is_anonymous|source_pin_id|pin_shares|pin_emergency|schema cache|does not exist/i.test(r.error.message||""))
+        throw new Error("Pin sharing is not available yet. Please try again later.");
+      throw new Error(r.error.message||"Pin could not be shared.");
+    }
+    return r.data||{};
   },
   /* ── WORKER DUTY LOCATION + SAFETY (worker-location-schema.sql) ──
      Consented, duty-only location for worker safety. No consent =
@@ -1248,9 +1372,14 @@ window.PIMSI_BACKEND={
     var offers=await safe(scope(db.from("barter_offers").select("id,listing_id,offerer_id,organisation_id,offer_commodity,offer_qty,status,created_at,responded_at").order("created_at",{ascending:false}).limit(50),"organisation_id"));
     var txs=await safe(db.from("barter_transactions").select("id,listing_owner_id,offerer_id,listing_organisation_id,offerer_organisation_id,country,state,have_commodity,need_commodity,offer_commodity,created_at").order("created_at",{ascending:false}).limit(50));
     if(!owner)txs=txs.filter(function(t){return t.listing_organisation_id===orgId||t.offerer_organisation_id===orgId;});
-    var posts=await safe(scope(db.from("thread_posts").select("id,author_id,organisation_id,channel_key,created_at").order("created_at",{ascending:false}).limit(50),"organisation_id"));
+    var postsResult=await scope(db.from("thread_posts").select("id,author_id,organisation_id,channel_key,is_anonymous,share_urgency,created_at").order("created_at",{ascending:false}).limit(50),"organisation_id");
+    if(postsResult.error)postsResult=await scope(db.from("thread_posts").select("id,author_id,organisation_id,channel_key,created_at").order("created_at",{ascending:false}).limit(50),"organisation_id");
+    var posts=postsResult.error?[]:(postsResult.data||[]);
     var safety=await safe(scope(db.from("worker_safety_events").select("id,user_id,organisation_id,event_type,status,created_at").order("created_at",{ascending:false}).limit(50),"organisation_id"));
-    var alerts=await safe(db.from("alerts").select("id,created_by,country,state,title,severity,status,created_at").order("created_at",{ascending:false}).limit(50));
+    var alertsResult=await db.from("alerts").select("id,created_by,organisation_id,source_pin_id,country,state,title,severity,status,created_at").order("created_at",{ascending:false}).limit(50);
+    if(alertsResult.error)alertsResult=await db.from("alerts").select("id,created_by,country,state,title,severity,status,created_at").order("created_at",{ascending:false}).limit(50);
+    var alerts=alertsResult.error?[]:(alertsResult.data||[]);
+    if(!owner)alerts=alerts.filter(function(a){return !a.organisation_id||a.organisation_id===orgId;});
     var ids=[];
     uploads.forEach(function(r){ids.push(r.created_by);});
     listings.forEach(function(r){ids.push(r.owner_id);});
@@ -1272,9 +1401,9 @@ window.PIMSI_BACKEND={
     listings.forEach(function(r){rows.push({id:"bl:"+r.id,ts:r.created_at,kind:"BARTER LISTING",actor:who(r.owner_id),org:org(r.organisation_id),detail:"listed "+r.have_qty+" "+r.have_commodity+" for "+r.need_qty+" "+r.need_commodity+" · "+[r.state,r.country].filter(Boolean).join(", ")+" · "+r.status});});
     offers.forEach(function(r){rows.push({id:"bo:"+r.id,ts:r.responded_at||r.created_at,kind:"BARTER REQUEST",actor:who(r.offerer_id),org:org(r.organisation_id),detail:"requested a barter trade offering "+r.offer_qty+" "+r.offer_commodity+" · "+r.status});});
     txs.forEach(function(r){rows.push({id:"bt:"+r.id,ts:r.created_at,kind:"BARTER COMPLETED",actor:who(r.offerer_id),org:org(r.offerer_organisation_id),detail:"trade completed with "+who(r.listing_owner_id)+" ("+org(r.listing_organisation_id)+") · "+r.offer_commodity+" ↔ "+r.have_commodity+" · "+[r.state,r.country].filter(Boolean).join(", ")});});
-    posts.forEach(function(r){rows.push({id:"tp:"+r.id,ts:r.created_at,kind:"THREAD POST",actor:who(r.author_id),org:org(r.organisation_id),detail:"posted in Thread channel "+String(r.channel_key||"").toUpperCase()});});
-    safety.forEach(function(r){rows.push({id:"ws:"+r.id,ts:r.created_at,kind:"SAFETY",actor:who(r.user_id),org:org(r.organisation_id),detail:String(r.event_type||"safety event").replace(/_/g," ")+" · "+r.status});});
-    alerts.forEach(function(r){rows.push({id:"al:"+r.id,ts:r.created_at,kind:"ALERT",actor:who(r.created_by),org:"",detail:"issued alert \u201c"+(r.title||"Danger alert")+"\u201d · "+[r.state,r.country].filter(Boolean).join(", ")+" · "+r.status});});
+    posts.forEach(function(r){rows.push({id:"tp:"+r.id,ts:r.created_at,kind:r.share_urgency==="emergency"?"EMERGENCY THREAD":"THREAD POST",actor:r.is_anonymous?"Field report":who(r.author_id),org:org(r.organisation_id),detail:(r.is_anonymous?"posted a safe field-pin report":"posted")+" in Thread channel "+String(r.channel_key||"").toUpperCase()});});
+    safety.forEach(function(r){rows.push({id:"ws:"+r.id,ts:r.created_at,kind:r.event_type==="pin_emergency"?"EMERGENCY PIN":"SAFETY",actor:who(r.user_id),org:org(r.organisation_id),detail:String(r.event_type||"safety event").replace(/_/g," ")+" · "+r.status});});
+    alerts.forEach(function(r){rows.push({id:"al:"+r.id,ts:r.created_at,kind:r.source_pin_id?"EMERGENCY PIN":"ALERT",actor:who(r.created_by),org:org(r.organisation_id),detail:"issued alert \u201c"+(r.title||"Danger alert")+"\u201d · "+[r.state,r.country].filter(Boolean).join(", ")+" · "+r.status});});
     rows.sort(function(a,b){return new Date(b.ts)-new Date(a.ts);});
     return {owner:owner,organisation:owner?"All organisations":org(orgId),rows:rows.slice(0,100)};
   },
@@ -1657,6 +1786,24 @@ window.PIMSI_BACKEND={
     var r=await db.from("pimsi_rs_snapshots").upsert(row,
       {onConflict:"country,admin1,model_version,as_of_date"}).select("*").single();
     if(r.error)throw this.rsError(r.error);return r.data;},
+  /* Analyst approval is NOT a DM: the RPC logs the approval and bells
+     own-organisation Admins (owner fallback for solo analysts), excluding
+     the approver. Admin then reviews/sends any danger alert. */
+  approveRsAlert:async function(input){
+    var db=this.requireDb();var me=await this.requireApproved();
+    if(me.role!=="analyst"&&me.role!=="admin")
+      throw new Error("Approved Analyst or Admin account required to approve an Rs alert.");
+    var r=await db.rpc("approve_rs_alert",{
+      p_country:input.country,p_admin1:input.admin1,p_rs:input.rs,
+      p_axes_present:input.axesPresent,p_model_version:input.modelVersion,
+      p_model_status:input.modelStatus,p_sources:input.sources||{},
+      p_field_records:input.fieldRecords||0});
+    if(r.error){
+      if(/approve_rs_alert|schema cache|does not exist/i.test(r.error.message||""))
+        throw new Error("Rs approval routing is not available yet. Please try again later.");
+      throw r.error;
+    }
+    return r.data||{notified:0,recipientNames:[]};},
   markConversationRead:async function(conversationId){if(!conversationId)return false;var db=this.requireDb();var me=await this.requireApproved();var r=await db.from("conversation_reads").upsert({conversation_id:conversationId,user_id:me.id,last_read_at:new Date().toISOString()},{onConflict:"conversation_id,user_id"});if(r.error)throw this.storageError(r.error);return true;},
   fetchThreadUnreadCounts:async function(){var db=this.requireDb();var me=await this.requireApproved();var reads=await db.from("thread_reads").select("channel_key,last_read_at").eq("user_id",me.id);if(reads.error)throw this.storageError(reads.error);var readBy={};(reads.data||[]).forEach(function(r){readBy[r.channel_key]=r.last_read_at;});var counts={};for(var ch of ["nd","kh","sd","ops"]){var q=db.from("thread_posts").select("id",{count:"exact",head:true}).eq("channel_key",ch).neq("author_id",me.id);if(readBy[ch])q=q.gt("created_at",readBy[ch]);var r=await q;counts[ch]=r.error?0:(r.count||0);}return counts;},
   markThreadRead:async function(channelKey){var db=this.requireDb();var me=await this.requireApproved();var r=await db.from("thread_reads").upsert({channel_key:channelKey,user_id:me.id,last_read_at:new Date().toISOString()},{onConflict:"channel_key,user_id"});if(r.error)throw this.storageError(r.error);return true;},
@@ -1772,9 +1919,9 @@ window.PIMSI_BACKEND={
       var ca=ctx.profiles[c.author_id]||{};
       return {id:c.id,authorId:c.author_id,n:ca.full_name||ca.email||"Member",m:c.body,ts:new Date(c.created_at).getTime(),reactions:self.reactionSummary((ctx.commentReactions||[]).filter(function(x){return x.comment_id===c.id;}),ctx.meId)};
     });
-    return {id:post.id,postId:post.id,entryId:"post:"+post.id,channelKey:post.channel_key,authorId:post.author_id,
-      av:post.author_id===ctx.meId?"ME":this.initials(author.full_name,author.email),
-      n:author.full_name||author.email||"Member",r:this.roleLabel(author.role),
+    return {id:post.id,postId:post.id,entryId:"post:"+post.id,channelKey:post.channel_key,authorId:post.is_anonymous?null:post.author_id,
+      av:post.is_anonymous?"FR":(post.author_id===ctx.meId?"ME":this.initials(author.full_name,author.email)),
+      n:post.is_anonymous?"Field report":(author.full_name||author.email||"Member"),r:post.is_anonymous?"Anonymous field report":this.roleLabel(author.role),
       m:post.body||"",file:post.attachment_name||null,fileUrl:post._fileUrl||null,reactions:this.reactionSummary((ctx.postReactions||[]).filter(function(x){return x.post_id===post.id;}),ctx.meId),c:this.contactColor(post.author_id),
       v:true,ts:new Date(post.created_at).getTime(),
       likeCount:(ctx.likes||[]).filter(function(l){return l.post_id===post.id;}).length,
@@ -2044,6 +2191,51 @@ window.PIMSI_BACKEND={
           table:"pimsi_notifications",filter:"recipient_id=eq."+me.id},
         function(payload){try{onInsert(self.normalizeNotification(payload.new));}catch(e){}})
       .subscribe();
+    return function(){try{db.removeChannel(channel);}catch(e){}};
+  },
+  /* INTEL live feed (intel-feed-schema.sql): server aggregates Rs
+     snapshots/approvals, alerts, field uploads/pins, live-feed/news and
+     market rows, stripping exact GPS by role (creator / same-org Admin /
+     owner only; Analyst state/country only). */
+  fetchIntelFeed:async function(limit){
+    var db=this.requireDb();var me=await this.requireApproved();
+    if(me.role!=="analyst"&&me.role!=="admin")return {items:[],fetchedAt:null};
+    var r=await db.rpc("fetch_intel_feed",{p_limit:limit||60});
+    if(r.error){
+      if(/fetch_intel_feed|schema cache|does not exist/i.test(r.error.message||""))
+        throw new Error("Intel feed is not available yet. Please try again later.");
+      throw r.error;
+    }
+    var ago=function(ts){var sec=Math.max(0,(Date.now()-new Date(ts).getTime())/1000);
+      if(sec<60)return "just now";if(sec<3600)return Math.floor(sec/60)+"m ago";
+      if(sec<86400)return Math.floor(sec/3600)+"h ago";return Math.floor(sec/86400)+"d ago";};
+    var data=r.data||{};
+    var items=(data.items||[]).map(function(x){
+      var gps=(x.latitude!=null&&x.longitude!=null)
+        ?" · GPS "+Number(x.latitude).toFixed(5)+", "+Number(x.longitude).toFixed(5):"";
+      return {id:x.id,intelFeed:true,backend:false,type:"intel",category:"intel",
+        subtype:x.subtype||"intel",title:x.title,msg:(x.msg||"")+gps,
+        time:ago(x.createdAt),createdAt:x.createdAt,read:true,
+        countryName:x.countryName||null,stateName:x.stateName||null,
+        severity:x.severity||null,source:x.source||null,
+        latitude:x.latitude!=null?x.latitude:null,
+        longitude:x.longitude!=null?x.longitude:null};
+    });
+    return {items:items,fetchedAt:data.fetchedAt||new Date().toISOString(),
+      exactGpsScope:data.exactGpsScope||null};
+  },
+  /* Realtime refresh for safe tables only. Field uploads/pins are polled
+     through the RPC (their realtime payloads carry exact GPS). */
+  subscribeIntelFeed:async function(onChange){
+    var db=this.requireDb();var me=await this.requireApproved();
+    if(me.role!=="analyst"&&me.role!=="admin")return function(){};
+    var channel=db.channel("pimsi-intel-"+me.id+"-"+Date.now());
+    ["pimsi_rs_snapshots","alerts","live_feed_cache","pimsi_market_prices"]
+      .forEach(function(table){
+        channel.on("postgres_changes",{event:"*",schema:"public",table:table},
+          function(){try{onChange(table);}catch(e){}});
+      });
+    channel.subscribe();
     return function(){try{db.removeChannel(channel);}catch(e){}};
   },
   /* Browser push (optional): permission is only requested from the bell's
@@ -3713,9 +3905,39 @@ function SessionTimeout({onTimeout}){
 function NotificationCenter({notifications,onDismiss,onDismissAll,onNotifClick,onMarkRead,onMarkAllRead,canViewIntel=false,pushState=null,onEnablePush=null,backendError=""}){ /* Murphy rule: INTEL tab/notifications Analyst/Admin only */
   const [open,setOpen]=useState(false);
   const [tab,setTab]=useState("all");
+  const [intelItems,setIntelItems]=useState([]);
+  const [intelLoading,setIntelLoading]=useState(false);
+  const [intelError,setIntelError]=useState("");
+  const [intelUpdated,setIntelUpdated]=useState(null);const [intelTick,setIntelTick]=useState(0);
+  const intelTimerRef=useRef(null);
+  const loadIntel=useCallback(async()=>{
+    if(!canViewIntel)return;
+    setIntelLoading(true);
+    try{
+      const r=await window.PIMSI_BACKEND.fetchIntelFeed(60);
+      setIntelItems([...(r.items||[])]);setIntelUpdated(new Date().toISOString());setIntelTick(v=>v+1);
+      setIntelError("");
+    }catch(e){setIntelError(e.message||"Intel feed is not available yet.");setIntelTick(v=>v+1);}
+    finally{setIntelLoading(false);}
+  },[canViewIntel]);
+  useEffect(()=>{
+    if(!open||!canViewIntel)return;
+    loadIntel();
+    const poll=setInterval(loadIntel,30000);
+    let unsub=null,alive=true;
+    const queue=()=>{if(intelTimerRef.current)clearTimeout(intelTimerRef.current);
+      intelTimerRef.current=setTimeout(loadIntel,800);};
+    window.PIMSI_BACKEND.subscribeIntelFeed(queue)
+      .then(u=>{if(alive)unsub=u;else if(u)u();}).catch(()=>{});
+    window.addEventListener("pimsi:backend-uploads",queue);
+    return()=>{alive=false;clearInterval(poll);
+      if(intelTimerRef.current)clearTimeout(intelTimerRef.current);
+      window.removeEventListener("pimsi:backend-uploads",queue);
+      if(unsub)unsub();};
+  },[open,canViewIntel,loadIntel]);
   const {lang,theme}=useGlobal();
   const T=k=>(TRANSLATIONS[lang]||TRANSLATIONS.en)[k]||TRANSLATIONS.en[k]||k;
-  const isIntelNotif=n=>["scenario","mechnode","intel","fieldsync"].includes(n.subtype||n.type);
+  const isIntelNotif=n=>n.category==="intel"||["scenario","mechnode","intel","fieldsync","rs_snapshot","rs_approved","map_pin","live_feed","news","market"].includes(n.subtype||n.type);
   const visibleNotifications=canViewIntel?notifications:notifications.filter(n=>!isIntelNotif(n));
   const totalUnread=visibleNotifications.filter(n=>!n.read).length;
   const ref=useRef(null);
@@ -3749,6 +3971,12 @@ function NotificationCenter({notifications,onDismiss,onDismissAll,onNotifClick,o
     approval_approved:{icon:"✅",color:"#10b981",label:"APPROVAL"},
     approval_rejected:{icon:"✕",color:"#ef4444",label:"APPROVAL"},
     billing:  {icon:"💳",color:"#f59e0b",label:"BILLING"},
+    rs_snapshot:{icon:"◈",color:"#06b6d4",label:"RS"},
+    rs_approved:{icon:"✓",color:"#10b981",label:"RS APPROVED"},
+    map_pin:  {icon:"📍",color:"#f97316",label:"FIELD PIN"},
+    live_feed:{icon:"◉",color:"#06b6d4",label:"LIVE FEED"},
+    news:     {icon:"📰",color:"#3b82f6",label:"NEWS"},
+    market:   {icon:"⇌",color:"#10b981",label:"MARKET"},
   };
   const getMeta=n=>SUBTYPE_META[n.subtype||n.type]||SUBTYPE_META[n.category]||{icon:"🔔",color:"#10b981",label:"INFO"};
 
@@ -3764,10 +3992,13 @@ function NotificationCenter({notifications,onDismiss,onDismissAll,onNotifClick,o
     critical:n=>["spike","blockade","danger","alert","safety_event"].includes(n.subtype||n.type)||n.category==="alert",
     chats:n=>["chat","thread"].includes(n.category||n.type)||["chat","thread","friend_request","friend_accepted","thread_comment","thread_like","thread_repost"].includes(n.subtype||n.type),
     barter:n=>n.category==="barter"||String(n.subtype||n.type).startsWith("barter"),
-    intel:n=>["scenario","mechnode","intel","fieldsync"].includes(n.subtype||n.type),
+    intel:n=>n.category==="intel"||["scenario","mechnode","intel","fieldsync","rs_snapshot","rs_approved","map_pin","live_feed","news","market"].includes(n.subtype||n.type),
   };
   const tabBadge=tid=>{const fn=tabFilter[tid];return visibleNotifications.filter(n=>!n.read&&fn(n)).length;};
   const filtered=visibleNotifications.filter(tabFilter[canViewIntel?tab:(tab==="intel"?"all":tab)]);
+  const intelNotifItems=visibleNotifications.filter(tabFilter.intel);
+  const displayItems=(tab==="intel"&&canViewIntel)
+    ?(intelItems.length?intelItems:intelNotifItems):filtered;
 
   return(<div ref={ref} className={theme==="bright"?"theme-bright":"theme-dark"} style={{position:"relative"}}>
     <button className="pimsi-bell-btn" aria-label="Notifications" aria-expanded={open} title="Notifications" onClick={()=>setOpen(o=>!o)} style={{position:"relative",background:open?"#3b82f618":"none",border:`1px solid ${open?"#3b82f6":"#1e293b"}`,borderRadius:6,padding:"6px 11px",cursor:"pointer",color:"#94a3b8",fontSize:15,display:"flex",alignItems:"center",transition:"all .2s"}} onMouseOver={e=>e.currentTarget.style.borderColor="#3b82f6"} onMouseOut={e=>e.currentTarget.style.borderColor="#1e293b"}>
@@ -3793,8 +4024,14 @@ function NotificationCenter({notifications,onDismiss,onDismissAll,onNotifClick,o
         </div>
       </div>
       <div style={{maxHeight:380,overflowY:"auto",flex:1,minHeight:0}}>
-        {filtered.length===0&&<div style={{padding:24,textAlign:"center",color:"#334155",fontSize:14,fontFamily:"Share Tech Mono,monospace"}}>{T("noNotifications")}</div>}
-        {filtered.map((n)=>{const meta=getMeta(n);return(
+        {tab==="intel"&&canViewIntel&&(<div style={{display:"flex",alignItems:"center",gap:8,padding:"9px 14px",borderBottom:"1px solid #223354",fontFamily:"Share Tech Mono,monospace"}}>
+          <span style={{fontSize:11,color:"#10b981",letterSpacing:1,fontWeight:"bold"}}>● LIVE INTEL FEED</span>
+          <span style={{fontSize:11,color:"#64748b"}}>{intelLoading?"Refreshing…":intelUpdated?"Updated "+new Date(intelUpdated).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · "+intelItems.length+" items":""}</span>
+          <button onClick={loadIntel} disabled={intelLoading} style={{marginLeft:"auto",fontSize:11,color:"#7dd3fc",background:"none",border:"1px solid #1e293b",borderRadius:3,padding:"2px 8px",cursor:intelLoading?"default":"pointer",fontFamily:"Share Tech Mono,monospace",letterSpacing:1}}>{intelLoading?"↻ REFRESHING…":"↻ REFRESH"}</button>
+        </div>)}
+        {tab==="intel"&&canViewIntel&&intelError&&<div style={{padding:"10px 14px",color:"#f59e0b",fontSize:12,fontFamily:"Share Tech Mono,monospace",borderBottom:"1px solid #223354"}}>{intelError}</div>}
+        {displayItems.length===0&&<div style={{padding:24,textAlign:"center",color:"#334155",fontSize:14,fontFamily:"Share Tech Mono,monospace"}}>{tab==="intel"&&canViewIntel?(intelLoading?"Loading live Intel…":"No Intel yet — Rs snapshots, approvals, alerts, field reports, live feeds and market updates will appear here.") :T("noNotifications")}</div>}
+        {displayItems.map((n)=>{const meta=getMeta(n);return(
           <div key={n.id} style={{padding:"11px 14px",borderBottom:"1px solid #223354",background:n.read?"transparent":`${meta.color}08`,display:"flex",gap:10,alignItems:"flex-start",cursor:"pointer",transition:"background .15s"}} onMouseOver={e=>e.currentTarget.style.background="#1e293b22"} onMouseOut={e=>e.currentTarget.style.background=n.read?"transparent":`${meta.color}08`}>
             <div style={{width:32,height:32,borderRadius:6,background:`${meta.color}18`,border:`1px solid ${meta.color}33`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,flexShrink:0}}>{meta.icon}</div>
             <div style={{flex:1,minWidth:0}} onClick={()=>{onNotifClick(n);setOpen(false);}}>
@@ -3807,7 +4044,7 @@ function NotificationCenter({notifications,onDismiss,onDismissAll,onNotifClick,o
               <div style={{fontSize:12,color:"#475569",lineHeight:1.5}}>{n.msg}</div>
               <button onClick={(e)=>{e.stopPropagation();onNotifClick(n);setOpen(false);}} style={{marginTop:6,padding:"3px 10px",background:`${meta.color}14`,border:`1px solid ${meta.color}44`,borderRadius:3,color:meta.color,fontSize:11,cursor:"pointer",fontFamily:"Share Tech Mono,monospace",letterSpacing:1,fontWeight:"bold"}}>{T("goToEvent")}</button>
             </div>
-            {!n.read&&<button aria-label="Mark read" title="Mark read" onClick={(e)=>{e.stopPropagation();onMarkRead(n.id);}} style={{background:"none",border:"none",color:"#10b981",cursor:"pointer",fontSize:14,flexShrink:0,padding:0,lineHeight:1,marginTop:3}}>✓</button>}<button aria-label="Clear notification" title="Clear" onClick={(e)=>{e.stopPropagation();onDismiss(n.id);}} style={{background:"none",border:"none",color:"#334155",cursor:"pointer",fontSize:16,flexShrink:0,padding:0,lineHeight:1,marginTop:2}}>×</button>
+            {!n.intelFeed&&!n.read&&<button aria-label="Mark read" title="Mark read" onClick={(e)=>{e.stopPropagation();onMarkRead(n.id);}} style={{background:"none",border:"none",color:"#10b981",cursor:"pointer",fontSize:14,flexShrink:0,padding:0,lineHeight:1,marginTop:3}}>✓</button>}{!n.intelFeed&&<button aria-label="Clear notification" title="Clear" onClick={(e)=>{e.stopPropagation();onDismiss(n.id);}} style={{background:"none",border:"none",color:"#334155",cursor:"pointer",fontSize:16,flexShrink:0,padding:0,lineHeight:1,marginTop:2}}>×</button>}
           </div>
         );})}
       </div>
@@ -4914,13 +5151,14 @@ function PRXPanel({user,bright,textC,mutedC,countryName,selectedState,displaySta
   const [filterStatus,setFilterStatus]=useState("OPEN");
   const [heatHover,setHeatHover]=useState(null);
   const [marketIntel,setMarketIntel]=useState(null);
-  const [marketLoading,setMarketLoading]=useState(false);
+  const [marketLoading,setMarketLoading]=useState(false);const [marketRefreshedAt,setMarketRefreshedAt]=useState("");const [marketTick,setMarketTick]=useState(0);
   const loadMarket=useCallback(async(force)=>{
     setMarketLoading(true);
     try{const iso=FEED_ISO[countryName]||[null,null];
-      setMarketIntel(await window.PIMSI_BACKEND.fetchMarketIntel(countryName,iso[0],iso[1],!!force));
+      const r=await window.PIMSI_BACKEND.fetchMarketIntel(countryName,iso[0],iso[1],!!force);
+      setMarketIntel({...r,rows:[...(r.rows||[])]});setMarketRefreshedAt(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}));setMarketTick(v=>v+1);
     }catch(e){setMarketIntel({status:"no-data",rows:[],commodities:[],heatmap:[],sources:[],
-      errors:[e.message||String(e)],note:"Market prices are unavailable right now. Nothing is invented."});}
+      errors:[e.message||String(e)],note:"Market prices are unavailable right now. Nothing is invented."});setMarketRefreshedAt(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}));setMarketTick(v=>v+1);}
     finally{setMarketLoading(false);}
   },[countryName]);
   useEffect(()=>{if(activeTab==="heatmap"&&!marketIntel&&!marketLoading)loadMarket(false);},
@@ -5392,7 +5630,7 @@ function PRXPanel({user,bright,textC,mutedC,countryName,selectedState,displaySta
             {[["#22c55e","Stable"],["#eab308",">+8%"],["#f97316",">+20%"],["#ef4444",">+35%"]].map(([c,l])=>(
               <div key={l} style={{display:"flex",alignItems:"center",gap:2}}><div style={{width:7,height:7,borderRadius:1,background:c}}/><span style={{fontSize:13,color:"#475569",fontFamily:"Share Tech Mono,monospace"}}>{l}</span></div>
             ))}
-            <button onClick={()=>loadMarket(true)} disabled={marketLoading} style={{padding:"3px 9px",background:"#10b98118",border:"1px solid #10b98155",borderRadius:4,color:"#10b981",fontSize:13,cursor:marketLoading?"wait":"pointer",fontFamily:"Share Tech Mono,monospace",letterSpacing:1}}>{marketLoading?"LOADING…":"↻ REFRESH"}</button>
+            {marketRefreshedAt&&<span key={marketTick} style={{fontSize:11,color:"#7dd3fc",fontWeight:800,fontFamily:"Share Tech Mono,monospace"}}>Updated {marketRefreshedAt} · {(marketIntel?.rows||[]).length} rows</span>}<button onClick={()=>loadMarket(true)} disabled={marketLoading} style={{padding:"3px 9px",background:"#10b98118",border:"1px solid #10b98155",borderRadius:4,color:"#10b981",fontSize:13,cursor:marketLoading?"wait":"pointer",fontFamily:"Share Tech Mono,monospace",letterSpacing:1}}>{marketLoading?"↻ REFRESHING…":"↻ REFRESH"}</button>
           </div>
         </div>
         <div style={{fontSize:13,color:mutedC,fontFamily:"Share Tech Mono,monospace",lineHeight:1.6,marginBottom:10}}>
@@ -5705,7 +5943,64 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
   const [mapLayerMsg,setMapLayerMsg]=useState("");
   const [mapLayerBusy,setMapLayerBusy]=useState(false);
   const [pinForm,setPinForm]=useState({pinType:"roadblock",title:"",notes:""});
+  const [selectedPin,setSelectedPin]=useState(null);
+  const [pinShare,setPinShare]=useState({step:"card",channel:"",urgency:"",recipientId:"",busy:false,error:"",success:"",result:null});
+  const selectedPinRef=useRef(null);const pinShareStepRef=useRef("card");
+  useEffect(()=>{selectedPinRef.current=selectedPin;},[selectedPin]);
+  useEffect(()=>{pinShareStepRef.current=pinShare.step;},[pinShare.step]);
+  const openPinCard=(pin,fromHover)=>{
+    if(fromHover&&selectedPinRef.current&&String(selectedPinRef.current.id)!==String(pin.id)
+      &&!["card","done"].includes(pinShareStepRef.current))return;
+    if(selectedPinRef.current&&String(selectedPinRef.current.id)===String(pin.id)
+      &&pinShareStepRef.current!=="card")return;
+    setPulse(null);setGeoHover(null);setSelectedPin(pin);
+    setPinShare({step:"card",channel:"",urgency:"",recipientId:"",busy:false,error:"",success:"",result:null});};
   const mapLayerGroupsRef=useRef({});
+  const loadedFieldPinsRef=useRef({pins:[],roadblock:[]});
+  const ensurePinGroup=(kind)=>{
+    if(!mapLayerGroupsRef.current[kind])mapLayerGroupsRef.current[kind]={markers:[],clearLayers:function(){this.markers.forEach(m=>m.remove());this.markers=[];}};
+    return mapLayerGroupsRef.current[kind];
+  };
+  const addFieldPinMarker=(map,pin,group)=>{
+    if(!map||!pin||!isFinite(Number(pin.lat))||!isFinite(Number(pin.lng)))return null;
+    const icons={roadblock:"⛔",checkpoint:"🚧",hospital:"🏥",school:"🏫",water:"💧",power:"⚡",field_report:"📍"};
+    const el=document.createElement("button");el.type="button";
+    el.setAttribute("aria-label","Field pin: "+(pin.title||"Field report"));
+    el.title=pin.title||"Field report";
+    el.style.cssText="display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:0;padding:0;margin:0;cursor:pointer;z-index:600";
+    const badge=document.createElement("span");
+    badge.textContent=icons[pin.pinType]||"📍";
+    badge.style.cssText="width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:27px;background:rgba(8,13,24,.94);border:3px solid #22d3ee;border-radius:50%;box-shadow:0 0 0 3px rgba(34,211,238,.28),0 0 18px #22d3ee";
+    const label=document.createElement("span");
+    label.textContent=pin.title||"Field report";
+    label.style.cssText="max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 7px;border-radius:5px;background:rgba(8,13,24,.92);border:1px solid #22d3ee;color:#ecfeff;font:700 11px 'Share Tech Mono',monospace;box-shadow:0 2px 10px rgba(0,0,0,.45)";
+    el.appendChild(badge);el.appendChild(label);
+    const open=(e,hover)=>{if(e){e.preventDefault();e.stopPropagation();}openPinCard(pin,hover);};
+    el.addEventListener("mouseenter",e=>open(e,true));
+    el.addEventListener("focus",e=>open(e,true));
+    el.addEventListener("click",e=>open(e,false));
+    el.addEventListener("mousedown",e=>e.stopPropagation());
+    el.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});
+    const mk=new maplibregl.Marker({element:el,anchor:"bottom"})
+      .setLngLat([Number(pin.lng),Number(pin.lat)]).addTo(map);
+    group.markers.push(mk);return mk;
+  };
+  const fitLoadedFieldPins=(map,pins)=>{
+    const valid=(pins||[]).filter(pin=>isFinite(Number(pin.lat))&&isFinite(Number(pin.lng)));
+    if(!map||!valid.length)return;
+    if(valid.length===1){map.flyTo({center:[Number(valid[0].lng),Number(valid[0].lat)],zoom:Math.max(map.getZoom(),13),duration:900});return;}
+    const b=new maplibregl.LngLatBounds();
+    valid.forEach(pin=>b.extend([Number(pin.lng),Number(pin.lat)]));
+    map.fitBounds(b,{padding:70,maxZoom:14,duration:900});
+  };
+  const restoreLoadedFieldPins=(map)=>{
+    ["pins","roadblock"].forEach(kind=>{
+      const pins=loadedFieldPinsRef.current[kind]||[];
+      if(!pins.length)return;
+      const group=ensurePinGroup(kind);group.clearLayers();
+      pins.forEach(pin=>addFieldPinMarker(map,pin,group));
+    });
+  };
   const loadMapLayers=async()=>{
     const map=mainMapRef.current;
     if(!map||mapLayerBusy)return;
@@ -5723,16 +6018,19 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
         const group=mapLayerGroupsRef.current[kind];group.clearLayers();
         if(kind==="pins"||kind==="roadblock"){
           const pins=await window.PIMSI_BACKEND.fetchMapPins(country.name);
-          const show=kind==="roadblock"?pins.filter(x=>x.pinType==="roadblock"):pins;
-          show.forEach(pin=>{const el=document.createElement('div');el.textContent='📍';el.style.fontSize='22px';el.title=pin.title||'';const mk=new maplibregl.Marker({element:el}).setLngLat([pin.lng,pin.lat]).setPopup(new maplibregl.Popup().setHTML('<b>'+String(pin.title||pin.pinType||'Pin').replace(/</g,'&lt;')+'</b><br>'+String(pin.state||'')+', '+String(pin.country||''))).addTo(map);group.markers.push(mk);});
-          notes.push((kind==="roadblock"?"Roadblocks":"Field pins")+": "+show.length);
+          const show=(kind==="roadblock"?pins.filter(x=>x.pinType==="roadblock"):pins)
+            .filter(pin=>isFinite(Number(pin.lat))&&isFinite(Number(pin.lng)));
+          loadedFieldPinsRef.current[kind]=show;
+          show.forEach(pin=>addFieldPinMarker(map,pin,group));
+          fitLoadedFieldPins(map,show);
+          notes.push((kind==="roadblock"?"Roadblocks":"Field pins")+": "+show.length+(show.length?" (shown on map — hover or click a pin)":""));
         }else{
           const r=await fetchOverpassLayer(kind,map.getBounds(),field2g);
           r.items.forEach(item=>{const el=document.createElement('div');el.textContent={hospital:'🏥',school:'🏫',water:'💧',power:'⚡',checkpoint:'🚧'}[kind]||'📍';el.style.cssText='font-size:34px;background:rgba(8,13,24,.9);border:2px solid #22d3ee;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px #22d3ee';const mk=new maplibregl.Marker({element:el}).setLngLat([item.lng,item.lat]).setPopup(new maplibregl.Popup().setHTML('<b>'+String(item.name||kind).replace(/</g,'&lt;')+'</b>')).addTo(map);group.markers.push(mk);});
           notes.push(kind+": "+r.items.length+(r.cached?" (saved)":" (map data)"));
         }
       }
-      setMapLayerMsg(notes.join(" · ")||"No results in this area.");
+      try{map.resize();}catch(e){} setMapLayerMsg("Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · "+(notes.join(" · ")||"No results in this area."));
     }catch(e){setMapLayerMsg(e.message||"Layer load failed.");}
     finally{setMapLayerBusy(false);}
   };
@@ -5742,6 +6040,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
       const map=mainMapRef.current;
       if(kind==="detail"&&map&&next.detail&&map.getZoom()<15)map.flyTo({center:map.getCenter(),zoom:15,duration:1000});
       if(!next[kind]&&mapLayerGroupsRef.current[kind])mapLayerGroupsRef.current[kind].clearLayers();
+      if(!next[kind]&&(kind==="pins"||kind==="roadblock"))loadedFieldPinsRef.current[kind]=[];
       return next;
     });
   };
@@ -5753,11 +6052,13 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
       try{
         const pin=await window.PIMSI_BACKEND.createMapPin({pinType:pinForm.pinType,title:pinForm.title,
           notes:pinForm.notes,country:country.name,state:selectedState||initialState?.name||"",lat,lng});
-        if(!mapLayerGroupsRef.current.pins)mapLayerGroupsRef.current.pins={markers:[],clearLayers:function(){this.markers.forEach(m=>m.remove());this.markers=[];}};
-        {const el=document.createElement('div');el.textContent='📍';el.style.fontSize='22px';const mk=new maplibregl.Marker({element:el}).setLngLat([pin.lng,pin.lat]).addTo(map);mapLayerGroupsRef.current.pins.markers.push(mk);}
+        const group=ensurePinGroup("pins");
+        loadedFieldPinsRef.current.pins=[pin,...(loadedFieldPinsRef.current.pins||[]).filter(x=>String(x.id)!==String(pin.id))];
+        addFieldPinMarker(map,pin,group);
         setMapLayers(prev=>({...prev,pins:true}));
         setPinForm(f=>({...f,title:"",notes:""}));
-        setMapLayerMsg("Pin saved: "+pin.title);
+        setMapLayerMsg("Pin saved and shown on map: "+pin.title);
+        fitLoadedFieldPins(map,[pin]);openPinCard(pin);
       }catch(e){setMapLayerMsg(e.message||"Pin not saved.");}
       finally{setMapLayerBusy(false);}
     };
@@ -5771,7 +6072,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
   };
   const [selectedState,setSelectedState]=useState(initialState?.name||null);
   const [liveTrends,setLiveTrends]=useState(null);
-  const [liveTrendsError,setLiveTrendsError]=useState("");
+  const [liveTrendsError,setLiveTrendsError]=useState("");const [feedsRefreshing,setFeedsRefreshing]=useState(false);const [feedsRefreshedAt,setFeedsRefreshedAt]=useState("");const [feedsTick,setFeedsTick]=useState(0);
   const refreshTrends=useCallback(async()=>{if(!canViewIntel)return;
     try{setLiveTrends(await window.PIMSI_BACKEND.fetchTrends(country.name,selectedState||null));setLiveTrendsError("");}
     catch(e){setLiveTrendsError(e.message||"Could not load live trends.");}},[canViewIntel,country.name,selectedState]);
@@ -5831,9 +6132,11 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
   const [rsFieldRecords,setRsFieldRecords]=useState([]);
   const [rsSnapshots,setRsSnapshots]=useState([]);
   const [rsSnapshotMsg,setRsSnapshotMsg]=useState("");
+  const [rsApprovalMsg,setRsApprovalMsg]=useState("");
+  const [rsApprovalBusy,setRsApprovalBusy]=useState(false);
   const refreshRsInputs=useCallback(async()=>{if(!canViewIntel)return;
     try{setRsFieldRecords(await window.PIMSI_BACKEND.fetchRsFieldRecords(country.name));}catch(e){setRsFieldRecords([]);}
-    try{setRsSnapshots(await window.PIMSI_BACKEND.fetchRsSnapshots(country.name,selectedState||null));setRsSnapshotMsg("");}
+    try{setRsSnapshots(await window.PIMSI_BACKEND.fetchRsSnapshots(country.name,selectedState||null));}
     catch(e){setRsSnapshots([]);setRsSnapshotMsg(e.message||"Rs snapshots unavailable.");}
   },[canViewIntel,country.name,selectedState]);
   useEffect(()=>{refreshRsInputs();const t=setInterval(refreshRsInputs,60000);return()=>clearInterval(t);},[refreshRsInputs]);
@@ -5849,18 +6152,21 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
         color:live.rs!=null?rsColor(live.rs):"#64748b",
         status:live.rs!=null?rsLabel(live.rs):"INSUFFICIENT DATA"};
     });
-  },[country.name,selectedState,rsFieldRecords,dispApi.data,conflictApi.data,foodApi.data,utilityApi.data,healthApi.data,climateApi.data]);
+  },[country.name,selectedState,rsFieldRecords,dispApi.data,conflictApi.data,foodApi.data,utilityApi.data,healthApi.data,climateApi.data,feedsTick]);
 
   const liveMarkets=useMemo(()=>foodApi.data?.prices||null,[foodApi.data]);
 
   const apiSources=[{label:"DISP",...dispApi},{label:"CONFLICT",...conflictApi},{label:"FOOD",...foodApi},{label:"UTILITY",...utilityApi},{label:"HEALTH",...healthApi},{label:"CLIMATE",...climateApi},{label:"NEWS",...newsApi}];
+  const refreshAllFeeds=async()=>{if(feedsRefreshing)return;setFeedsRefreshing(true);
+    try{await Promise.allSettled([...apiSources.map(src=>src.refetch?src.refetch():Promise.resolve()),refreshTrends(),refreshRsInputs()]);}
+    finally{setFeedsRefreshedAt(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}));setFeedsTick(v=>v+1);setFeedsRefreshing(false);}};
 
   /* Live bell: backend rows (notifications-schema.sql triggers) merged with
      local toast entries. No seeded/fake notifications. */
   const [notifications,setNotifications]=useState([]);
   const [notifBackendError,setNotifBackendError]=useState("");
   const [pushState,setPushState]=useState(()=>window.PIMSI_BACKEND.pushPermission());
-  const isIntelNotif=n=>["scenario","mechnode","intel","fieldsync"].includes(n.subtype||n.type);
+  const isIntelNotif=n=>n.category==="intel"||["scenario","mechnode","intel","fieldsync","rs_snapshot","rs_approved","map_pin","live_feed","news","market"].includes(n.subtype||n.type);
   const dismissNotif=id=>{setNotifications(prev=>prev.filter(n=>n.id!==id));
     const n=notifications.find(x=>x.id===id);
     if(n&&n.backend)window.PIMSI_BACKEND.dismissNotification(id).catch(()=>{});};
@@ -5932,7 +6238,8 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
       if(hit)return hit.name;
       return {nd:"North Darfur",kh:"Khartoum",sd:"South Darfur"}[n.threadId]||null;
     };
-    if(emergencyMode&&(n.subtype||n.type)==="barter"){setLayer("ecosystem");setEcoTab("chat");} /* PRX/heavy tools: laptop only in phone emergency */
+    if((n.subtype||n.type)==="market"&&canViewIntel){const st=stateFromNotif();if(st)setSelectedState(st);setLayer("ecosystem");setEcoTab("markets");}
+    else if(emergencyMode&&(n.subtype||n.type)==="barter"){setLayer("ecosystem");setEcoTab("chat");} /* PRX/heavy tools: laptop only in phone emergency */
     else if((n.subtype||n.type)==="barter"){ /* BARTER opens PRX board at the listing/event */
       const st=stateFromNotif();if(st)setSelectedState(st);
       setPrxFocus({listingId:n.listingId||null,nonce:Date.now()});
@@ -6099,6 +6406,66 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
     }catch(e){addToast({type:"danger",icon:"⚠",title:"Comment Failed",msg:e.message||"Could not save comment.",duration:5000});}
   };
 
+  /* Field-pin OPS share: DM/Thread -> Emergency/Normal -> recipient
+     (DM only). The server action enforces accepted-contact DM privacy,
+     anonymous safe Thread text, and emergency Admin alert/safety writes. */
+  const pinShareContacts=backendContacts.filter(c=>c.friendStatus==="accepted");
+  const startPinShare=async()=>{
+    setPinShare(s=>({...s,step:"channel",error:"",success:""}));
+    if(!backendContacts.length)await refreshDirectory();
+  };
+  const choosePinChannel=(channel)=>setPinShare(s=>({...s,channel,step:"urgency",error:""}));
+  const executePinShare=async(channel,urgency,recipientId)=>{
+    if(!selectedPin||pinShare.busy)return;
+    setPinShare(s=>({...s,channel,urgency,recipientId:recipientId||"",busy:true,error:"",success:""}));
+    try{
+      const result=await window.PIMSI_BACKEND.shareFieldPin(selectedPin.id,channel,urgency,recipientId||null);
+      const recipient=pinShareContacts.find(c=>c.id===recipientId);
+      const success=channel==="dm"
+        ?(urgency==="emergency"
+          ?`🚨 Emergency pin sent privately to ${recipient?.name||"recipient"}. Admin alert sent.`
+          :`✅ Pin sent privately to ${recipient?.name||"recipient"}.`)
+        :(urgency==="emergency"
+          ?"🚨 Safe emergency report posted to Thread. Admin alert sent."
+          :"✅ Safe field report posted to Thread.");
+      setPinShare(s=>({...s,step:"done",busy:false,success,result}));
+      addToast({type:urgency==="emergency"?"danger":"chat",icon:urgency==="emergency"?"🚨":"✅",
+        title:urgency==="emergency"?"Emergency Pin Shared":"Pin Shared",msg:success,duration:7000});
+      if(channel==="thread"){setActiveThreadId("ops");await refreshThread("ops");}
+      if(channel==="dm"&&recipient)await refreshDM(recipient);
+      await refreshDirectory();
+    }catch(e){
+      setPinShare(s=>({...s,busy:false,error:e.message||"Pin could not be shared. Please try again."}));
+    }
+  };
+  const choosePinUrgency=async(urgency)=>{
+    if(pinShare.channel==="dm"){
+      setPinShare(s=>({...s,urgency,step:"recipient",error:""}));
+      if(!backendContacts.length)await refreshDirectory();
+    }else{
+      await executePinShare("thread",urgency,null);
+    }
+  };
+  const openSharedPinDestination=()=>{
+    if(pinShare.channel==="dm"){
+      const recipient=pinShareContacts.find(c=>c.id===pinShare.recipientId);
+      if(recipient){setActiveDM(recipient);refreshDM(recipient);}
+      setChatView("dm");
+    }else{
+      setActiveThreadId("ops");setChatView("thread");refreshThread("ops");
+    }
+    setLayer("ecosystem");setEcoTab("chat");setSelectedPin(null);
+  };
+
+  const openPinAnalytical=()=>{
+    if(!selectedPin)return;
+    if(selectedPin.state&&liveStates.some(s=>s.name===selectedPin.state))setSelectedState(selectedPin.state);
+    const st=liveStates.find(s=>s.name===selectedPin.state);
+    setSelectedPin(null);
+    if(canViewIntel&&!emergencyMode){setAnalyticalTab("trust");setLayer("analytical");}
+    else if(st){setPulse(st);setMapLayerMsg(st.name+" analysis summary shown. Full Analytical tools need Analyst/Admin on laptop.");}
+    else setMapLayerMsg("No Analytical state match for this pin yet.");
+  };
   useEffect(()=>{const beat=()=>window.PIMSI_BACKEND.heartbeat(document.hidden?"away":"online").catch(()=>{});beat();const t=setInterval(beat,30000);document.addEventListener("visibilitychange",beat);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",beat);window.PIMSI_BACKEND.heartbeat("offline").catch(()=>{});};},[]);
   const insertEmoji=(target,emoji)=>{if(target==="dm")setDmMsg(v=>v+emoji);else if(target==="thread")setChatMsg(v=>v+emoji);else if(String(target).startsWith("comment:")){const id=String(target).slice(8);setCommentDrafts(prev=>({...prev,[id]:(prev[id]||"")+emoji}));}setEmojiTarget(null);};
   const emojiPicker=(target)=>(<span style={{position:"relative",flexShrink:0}}><button type="button" title="Add emoji" onClick={()=>setEmojiTarget(emojiTarget===target?null:target)} style={{background:"none",border:"1px solid #1e293b",borderRadius:6,color:"#eab308",padding:"9px 10px",cursor:"pointer",fontSize:14}}>😊</button>{emojiTarget===target&&<span style={{position:"absolute",bottom:42,left:0,zIndex:30,display:"flex",gap:2,padding:6,background:bright?"#fff":"#131c2e",border:"1px solid #3b82f655",borderRadius:7,boxShadow:"0 8px 24px #0008"}}>{window.PIMSI_BACKEND.EMOJIS.map(e=><button key={e} type="button" onClick={()=>insertEmoji(target,e)} style={{background:"none",border:"none",cursor:"pointer",fontSize:17,padding:2}}>{e}</button>)}</span>}</span>);
@@ -6125,6 +6492,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
       const map=new maplibregl.Map({container:"main-map",style:"https://tiles.openfreemap.org/styles/liberty",center:isSudan?[30.5,15.5]:[country.lng,country.lat],zoom:isSudan?6:5,pitch:30});
       map.addControl(new maplibregl.NavigationControl());
       mainMapRef.current=map;
+      restoreLoadedFieldPins(map);
       fetchAdmin1Centroids(country.name).catch(()=>{});
       const openStateFeeds=st=>{
         map.flyTo({center:[st.lng,st.lat],zoom:9,duration:1200});
@@ -6160,7 +6528,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
       if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;
       if((e.key==="a"||e.key==="A")&&!canFieldCollect&&!emergencyMode){setLayer("analytical");}
       else if(e.key==="e"||e.key==="E"){setLayer("ecosystem");}
-      else if(e.key==="Escape"){setPulse(null);setGeoHover(null);}
+      else if(e.key==="Escape"){setPulse(null);setGeoHover(null);setSelectedPin(null);}
     };
     document.addEventListener("keydown",handler);return()=>document.removeEventListener("keydown",handler);
   },[canFieldCollect,emergencyMode]);
@@ -6419,14 +6787,14 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
         <div style={{display:"flex",flexWrap:"wrap",gap:8,alignItems:"center",marginBottom:8}}>
           <span style={{fontSize:14,color:"#eab308",letterSpacing:2,fontWeight:"bold"}}>◈ CONFIDENCE &amp; PROVENANCE — Rs LIVE INPUT · VALIDATION IN PROGRESS</span>
           <span style={{fontSize:13,color:"#eab308",background:"#eab30818",border:"1px solid #eab30844",padding:"1px 7px",borderRadius:3,fontWeight:"bold"}}>{st&&st.rsLive!=null?"LIVE INPUT":"INSUFFICIENT AXES"}</span>
-          <span style={{fontSize:13,color:mutedC}}>Analyst must approve before any alert is sent.</span>
-          <button disabled={!st||st.rsLive==null} title={st&&st.rsLive!=null?"Record today's Rs score":"No score — insufficient data to record"} onClick={async()=>{try{await window.PIMSI_BACKEND.recordRsSnapshot({country:country.name,admin1:st.name,modelVersion:PIMSI_RS_MODEL.version,modelStatus:PIMSI_RS_MODEL.status,rs:st.rsLive,axesPresent:st.rsPresent,axes:st.rsAxes,sources:st.rsSources,fieldRecords:st.rsFieldRecords});setRsSnapshotMsg("Rs snapshot recorded for "+st.name+".");refreshRsInputs();}catch(e){setRsSnapshotMsg(e.message||"Snapshot not recorded.");}}} style={{padding:"4px 12px",background:"#06b6d410",border:"1px solid #06b6d455",borderRadius:4,color:"#06b6d4",fontSize:13,cursor:st&&st.rsLive!=null?"pointer":"not-allowed",opacity:st&&st.rsLive!=null?1:.5,fontFamily:"Share Tech Mono,monospace",letterSpacing:1}}>▣ RECORD RS SNAPSHOT</button>
-          <button onClick={()=>addToast({type:"chat",icon:"✓",title:"Analyst approval noted (local)",msg:"No alert sent — local gate only.",sub:"Live workflow: approval logs analyst, time and evidence.",duration:6000})} style={{marginLeft:"auto",padding:"4px 12px",background:"#10b98110",border:"1px solid #10b98155",borderRadius:4,color:"#10b981",fontSize:13,cursor:"pointer",fontFamily:"Share Tech Mono,monospace",letterSpacing:1}}>✓ APPROVE BEFORE ALERT</button>
+          <span style={{fontSize:13,color:mutedC}}>Analyst approval goes to Admin bell — not DM. Admin sends any danger alert.</span>
+          <button disabled={!st||st.rsLive==null} title={st&&st.rsLive!=null?"Record today's Rs score":"No score — insufficient data to record"} onClick={async()=>{try{await window.PIMSI_BACKEND.recordRsSnapshot({country:country.name,admin1:st.name,modelVersion:PIMSI_RS_MODEL.version,modelStatus:PIMSI_RS_MODEL.status,rs:st.rsLive,axesPresent:st.rsPresent,axes:st.rsAxes,sources:st.rsSources,fieldRecords:st.rsFieldRecords});setRsSnapshotMsg("Rs snapshot saved to history for "+st.name+". No DM or notification sent.");refreshRsInputs();}catch(e){setRsSnapshotMsg(e.message||"Snapshot not recorded.");}}} style={{padding:"4px 12px",background:"#06b6d410",border:"1px solid #06b6d455",borderRadius:4,color:"#06b6d4",fontSize:13,cursor:st&&st.rsLive!=null?"pointer":"not-allowed",opacity:st&&st.rsLive!=null?1:.5,fontFamily:"Share Tech Mono,monospace",letterSpacing:1}}>▣ RECORD RS SNAPSHOT</button>
+          <button disabled={!st||st.rsLive==null||rsApprovalBusy} title={st&&st.rsLive!=null?"Log approval and notify Admin bell — no DM":"No score — insufficient data to approve"} onClick={async()=>{setRsApprovalBusy(true);setRsApprovalMsg("");try{const res=await window.PIMSI_BACKEND.approveRsAlert({country:country.name,admin1:st.name,rs:st.rsLive,axesPresent:st.rsPresent,modelVersion:PIMSI_RS_MODEL.version,modelStatus:PIMSI_RS_MODEL.status,sources:st.rsSources,fieldRecords:st.rsFieldRecords});const names=(res.recipientNames||[]).filter(Boolean);const msg=res.notified>0?"Approval logged and sent to Admin bell: "+names.join(", ")+". No DM sent.":"Approval logged. No other Admin was available to notify, so no bell or DM was sent.";setRsApprovalMsg(msg);}catch(e){const msg=e.message||"Approval was not logged.";setRsApprovalMsg(msg);}finally{setRsApprovalBusy(false);}}} style={{marginLeft:"auto",padding:"4px 12px",background:"#10b98110",border:"1px solid #10b98155",borderRadius:4,color:"#10b981",fontSize:13,cursor:st&&st.rsLive!=null&&!rsApprovalBusy?"pointer":"not-allowed",opacity:st&&st.rsLive!=null&&!rsApprovalBusy?1:.5,fontFamily:"Share Tech Mono,monospace",letterSpacing:1}}>{rsApprovalBusy?"SENDING TO ADMIN…":"✓ APPROVE & NOTIFY ADMIN"}</button>
         </div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(210px,1fr))",gap:8,fontSize:13,color:mutedC,lineHeight:1.6}}>
           <div style={{border:`1px solid ${borderC}`,borderRadius:6,padding:"8px 10px"}}><b style={{color:"#7dd3fc"}}>CONFIDENCE: LOW (VALIDATION IN PROGRESS)</b><br/>Live-input axes, validation and backtesting are in progress; accuracy not yet measured. Axis completeness for {st?st.name:"—"}: {present}/6 ({completeness}%). Confidence rises only with dated, sourced production data.</div>
-          <div style={{border:`1px solid ${borderC}`,borderRadius:6,padding:"8px 10px"}}><b style={{color:"#7dd3fc"}}>SOURCE / DATE</b><br/>Axes from dated partner feeds and field records only; model-estimate or out-of-date cards excluded. {st&&st.rsSources?Object.entries(st.rsSources).map(([k,v])=>k+": "+v.join(" + ")).join(" · "):""} Rs weights v{PIMSI_RS_MODEL.version} ({PIMSI_RS_MODEL.status}, accuracy not measured). {rsSnapshots.length?"Latest snapshot "+String(rsSnapshots[0].as_of).slice(0,10)+" Rs "+rsSnapshots[0].rs+".":"No Rs snapshot recorded yet."} {rsSnapshotMsg}</div>
-          <div style={{border:`1px solid ${borderC}`,borderRadius:6,padding:"8px 10px"}}><b style={{color:"#7dd3fc"}}>HOW TO READ</b><br/>Rs is a risk indicator, not certainty. Check confidence + source date, verify on the ground, then analyst approves before admin/chat/email alert.</div>
+          <div style={{border:`1px solid ${borderC}`,borderRadius:6,padding:"8px 10px"}}><b style={{color:"#7dd3fc"}}>SOURCE / DATE</b><br/>Axes from dated partner feeds and field records only; model-estimate or out-of-date cards excluded. {st&&st.rsSources?Object.entries(st.rsSources).map(([k,v])=>k+": "+v.join(" + ")).join(" · "):""} Rs weights v{PIMSI_RS_MODEL.version} ({PIMSI_RS_MODEL.status}, accuracy not measured). {rsSnapshots.length?"Latest snapshot "+String(rsSnapshots[0].as_of).slice(0,10)+" Rs "+rsSnapshots[0].rs+".":"No Rs snapshot recorded yet."} {rsSnapshotMsg} {rsApprovalMsg}</div>
+          <div style={{border:`1px solid ${borderC}`,borderRadius:6,padding:"8px 10px"}}><b style={{color:"#7dd3fc"}}>HOW TO READ</b><br/>Rs is a risk indicator, not certainty. Check confidence + source date, verify on the ground, then analyst approves to Admin bell; Admin sends any danger alert.</div>
         </div>
         <div style={{fontSize:13,color:"#eab308",letterSpacing:2,fontWeight:"bold",margin:"10px 0 6px"}}>SCENARIO COMPARE · LIVE INPUTS — NOT A FORECAST</div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:8,fontSize:13,color:mutedC,lineHeight:1.6}}>
@@ -6439,7 +6807,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
         <div style={{display:"flex",flexWrap:"wrap",gap:8,alignItems:"center",marginBottom:8}}>
           <span style={{fontSize:14,color:"#10b981",letterSpacing:2,fontWeight:"bold"}}>◉ LIVE FEEDS — {country.name.toUpperCase()}{selectedState?" · "+selectedState.toUpperCase():""}</span>
           <span style={{fontSize:13,color:mutedC}}>Partner sources → public sources → labelled model estimate. Additional sources are being connected. Blended into Rs live-input with model weights, validation in progress; insufficient axes = no score.</span>
-          <button onClick={()=>{apiSources.forEach(src=>src.refetch&&src.refetch());refreshTrends();}} style={{marginLeft:"auto",padding:"4px 12px",background:"#10b98110",border:"1px solid #10b98155",borderRadius:4,color:"#10b981",fontSize:13,cursor:"pointer",fontFamily:"Share Tech Mono,monospace",letterSpacing:1}}>↻ REFRESH FEEDS</button>
+          {feedsRefreshedAt&&<span key={feedsTick} style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}>Updated {feedsRefreshedAt} · {apiSources.filter(x=>x.data&&(x.data.status==="live"||x.data.status==="cached")).length}/{apiSources.length} live</span>}<button disabled={feedsRefreshing} onClick={refreshAllFeeds} style={{marginLeft:"auto",padding:"4px 12px",background:"#10b98110",border:"1px solid #10b98155",borderRadius:4,color:"#10b981",fontSize:13,cursor:feedsRefreshing?"wait":"pointer",fontFamily:"Share Tech Mono,monospace",letterSpacing:1}}>{feedsRefreshing?"↻ REFRESHING FEEDS…":"↻ REFRESH FEEDS"}</button>
         </div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))",gap:8}}>
           {apiSources.map(src=>{const d=src.data||{};const live=d.status==="live"||d.status==="cached";const stale=d.status==="stale";
@@ -6811,7 +7179,7 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
             <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
               {MAP_LAYER_DEFS.map(([id,lbl,col])=>(<button key={id} type="button" onClick={()=>toggleMapLayer(id)} style={{padding:"4px 7px",borderRadius:10,cursor:"pointer",fontSize:11,fontFamily:"Share Tech Mono,monospace",fontWeight:"bold",background:mapLayers[id]?col+"33":"transparent",border:`1px solid ${mapLayers[id]?col:borderC}`,color:mapLayers[id]?col:mutedC}}>{lbl}</button>))}
             </div>
-            <button type="button" disabled={mapLayerBusy} onClick={loadMapLayers} style={{width:"100%",marginTop:7,padding:"7px",borderRadius:6,cursor:mapLayerBusy?"wait":"pointer",background:"#06b6d422",border:"1px solid #06b6d4",color:"#06b6d4",fontSize:12,fontFamily:"Share Tech Mono,monospace",fontWeight:"bold",letterSpacing:1}}>{mapLayerBusy?"LOADING…":"⬇ LOAD AREA LAYERS"}</button>
+            <button type="button" disabled={mapLayerBusy} onClick={loadMapLayers} style={{width:"100%",marginTop:7,padding:"7px",borderRadius:6,cursor:mapLayerBusy?"wait":"pointer",background:"#06b6d422",border:"1px solid #06b6d4",color:"#06b6d4",fontSize:12,fontFamily:"Share Tech Mono,monospace",fontWeight:"bold",letterSpacing:1}}>{mapLayerBusy?"↻ LOADING LAYERS…":"⬇ LOAD AREA LAYERS"}</button>
             <div style={{fontSize:11,color:mutedC,lineHeight:1.5,marginTop:5}}>Roads/buildings show at street zoom. Facilities load only for the visible area{canFieldCollect?" (2G light: z13+, max 50)":""}.</div>
             {mapLayerMsg&&<div style={{fontSize:11,color:"#f97316",lineHeight:1.5,marginTop:4}}>{mapLayerMsg}</div>}
             <div style={{borderTop:`1px solid ${borderC}`,marginTop:8,paddingTop:8}}>
@@ -6846,7 +7214,67 @@ function Dashboard({country,continent,user,onBack,onGoHome,initialState=null,onL
             <button onClick={()=>{setLayer("ecosystem");setPulse(null);setGeoHover(null);}} style={{flex:1,padding:"8px",background:"#0891b208",border:"1px solid #0891b244",borderRadius:6,color:"#06b6d4",fontSize:13,cursor:"pointer",letterSpacing:1,transition:"all .2s"}}>◎ OPS THREAD</button>
           </div>
         </div>)}
-        {isSudan&&!pulse&&(<div style={{position:"absolute",bottom:16,left:"50%",transform:"translateX(-50%)",zIndex:400,background:bright?"rgba(255,255,255,0.9)":"#1e2c4acc",border:`1px solid ${borderC}`,borderRadius:6,padding:"7px 16px",fontFamily:"Share Tech Mono,monospace",fontSize:14,color:mutedC,backdropFilter:"blur(8px)"}}>{canFieldCollect?"Hover states for status · Click to open State Pulse":"Hover states for analysis · Click to open State Pulse"}</div>)}
+        {/* Field-pin card + OPS share (DM/Thread, Emergency/Normal) */}
+        {selectedPin&&(<div className="phone-pulse" style={{position:"absolute",top:16,right:16,zIndex:500,width:300,maxWidth:"calc(100vw - 32px)",maxHeight:"calc(100% - 32px)",overflowY:"auto",background:bright?"rgba(255,255,255,0.98)":"linear-gradient(135deg,#203152f5,#24365af5)",border:`1px solid ${borderC}`,borderLeft:"3px solid #06b6d4",borderRadius:10,padding:"15px 17px",boxShadow:"0 20px 60px rgba(0,0,0,0.55)",fontFamily:"Share Tech Mono,monospace",backdropFilter:"blur(12px)",animation:"slideL .25s ease"}}>
+          <div style={{display:"flex",justifyContent:"space-between",gap:10,marginBottom:10}}>
+            <div style={{minWidth:0}}>
+              <div style={{fontSize:12,color:mutedC,letterSpacing:2,marginBottom:3}}>FIELD PIN</div>
+              <div style={{fontSize:16,fontWeight:900,color:textC,fontFamily:"Rajdhani,sans-serif",overflowWrap:"anywhere"}}>📍 {selectedPin.title||"Field report"}</div>
+              <div style={{fontSize:13,color:mutedC,lineHeight:1.6,marginTop:4}}>
+                {String(selectedPin.pinType||"field_report").replace(/_/g," ")} · {[selectedPin.state,selectedPin.country].filter(Boolean).join(", ")||"Location recorded"}<br/>
+                {selectedPin.ts?new Date(selectedPin.ts).toLocaleString():""} · {selectedPin.status||"active"}
+              </div>
+              {selectedPin.notes&&<div style={{fontSize:13,color:textC,lineHeight:1.6,marginTop:7,overflowWrap:"anywhere"}}>{selectedPin.notes}</div>}
+            </div>
+            <button aria-label="Close pin card" onClick={()=>setSelectedPin(null)} style={{background:"none",border:"none",color:mutedC,cursor:"pointer",fontSize:20,height:"fit-content"}}>×</button>
+          </div>
+
+          {pinShare.step==="card"&&(<div style={{display:"flex",gap:8,marginTop:12}}>
+            <button onClick={openPinAnalytical} style={{flex:1,padding:"10px",background:"#05985918",border:"1px solid #10b981",borderRadius:6,color:"#10b981",fontSize:14,cursor:"pointer",letterSpacing:1,fontWeight:900}}>◈ ANALYTICAL</button>
+            <button onClick={startPinShare} style={{flex:1,padding:"10px",background:"#0891b222",border:"1px solid #06b6d4",borderRadius:6,color:"#06b6d4",fontSize:14,cursor:"pointer",letterSpacing:1,fontWeight:900}}>◎ OPS</button>
+          </div>)}
+
+          {pinShare.step==="channel"&&(<div>
+            <div style={{fontSize:14,color:textC,fontWeight:900,marginBottom:9}}>OPS · Share this pin how?</div>
+            <div style={{display:"grid",gap:8}}>
+              <button onClick={()=>choosePinChannel("dm")} style={{padding:"11px",background:"#0891b218",border:"1px solid #06b6d4",borderRadius:7,color:"#06b6d4",cursor:"pointer",fontWeight:900,textAlign:"left"}}>💬 Send as DM<br/><span style={{fontSize:12,color:mutedC,fontWeight:700}}>Exact pin, private to one accepted contact</span></button>
+              <button onClick={()=>choosePinChannel("thread")} style={{padding:"11px",background:"#05985914",border:"1px solid #10b981",borderRadius:7,color:"#10b981",cursor:"pointer",fontWeight:900,textAlign:"left"}}>🔗 Post as Thread<br/><span style={{fontSize:12,color:mutedC,fontWeight:700}}>Safe report: state/country only, no name or exact GPS</span></button>
+              <button onClick={()=>setPinShare(s=>({...s,step:"card"}))} style={{padding:"8px",background:"transparent",border:`1px solid ${borderC}`,borderRadius:7,color:mutedC,cursor:"pointer",fontWeight:900}}>← BACK</button>
+            </div>
+          </div>)}
+
+          {pinShare.step==="urgency"&&(<div>
+            <div style={{fontSize:14,color:textC,fontWeight:900,marginBottom:9}}>OPS · Emergency or Normal?</div>
+            <div style={{display:"grid",gap:8}}>
+              <button disabled={pinShare.busy} onClick={()=>choosePinUrgency("emergency")} style={{padding:"12px",background:"#dc2626",border:"1px solid #ef4444",borderRadius:7,color:"#fff",cursor:pinShare.busy?"wait":"pointer",fontWeight:900}}>🚨 EMERGENCY<br/><span style={{fontSize:12,fontWeight:700}}>Admin alert + bell + Overview immediately</span></button>
+              <button disabled={pinShare.busy} onClick={()=>choosePinUrgency("normal")} style={{padding:"12px",background:bright?"#f1f5f9":"#131c2e",border:`1px solid ${borderC}`,borderRadius:7,color:textC,cursor:pinShare.busy?"wait":"pointer",fontWeight:900}}>NORMAL<br/><span style={{fontSize:12,color:mutedC,fontWeight:700}}>No emergency Admin alert</span></button>
+              <button disabled={pinShare.busy} onClick={()=>setPinShare(s=>({...s,step:"channel"}))} style={{padding:"8px",background:"transparent",border:`1px solid ${borderC}`,borderRadius:7,color:mutedC,cursor:"pointer",fontWeight:900}}>← BACK</button>
+            </div>
+          </div>)}
+
+          {pinShare.step==="recipient"&&(<div>
+            <div style={{fontSize:14,color:textC,fontWeight:900,marginBottom:4}}>Choose DM recipient</div>
+            <div style={{fontSize:12,color:mutedC,lineHeight:1.6,marginBottom:9}}>Exact GPS goes only to this person{pinShare.urgency==="emergency"?" and your organisation Admins":""}.</div>
+            {pinShareContacts.length===0?<div style={{fontSize:13,color:"#f97316",lineHeight:1.7,padding:"10px",border:"1px solid #f9731655",borderRadius:7}}>No accepted contacts yet. Open Chat, send a contact request, and share after they accept.</div>:
+            <div style={{display:"grid",gap:7,maxHeight:230,overflowY:"auto"}}>
+              {pinShareContacts.map(c=>(<button key={c.id} disabled={pinShare.busy} onClick={()=>executePinShare("dm",pinShare.urgency,c.id)} style={{padding:"10px",background:bright?"#f8fafc":"#131c2e",border:`1px solid ${borderC}`,borderRadius:7,color:textC,cursor:pinShare.busy?"wait":"pointer",fontWeight:900,textAlign:"left"}}>
+                {c.online?"🟢 ":"⚪ "}{c.name}<br/><span style={{fontSize:12,color:mutedC,fontWeight:700}}>{c.role} · {c.organisationName}</span>
+              </button>))}
+            </div>}
+            <button disabled={pinShare.busy} onClick={()=>setPinShare(s=>({...s,step:"urgency"}))} style={{width:"100%",marginTop:8,padding:"8px",background:"transparent",border:`1px solid ${borderC}`,borderRadius:7,color:mutedC,cursor:"pointer",fontWeight:900}}>← BACK</button>
+          </div>)}
+
+          {pinShare.busy&&<div style={{fontSize:13,color:"#06b6d4",fontWeight:900,marginTop:10}}>Sharing pin…</div>}
+          {pinShare.error&&<div style={{fontSize:13,color:"#ef4444",lineHeight:1.6,fontWeight:800,marginTop:10}}>⚠ {pinShare.error}</div>}
+          {pinShare.step==="done"&&(<div>
+            <div style={{fontSize:14,color:pinShare.urgency==="emergency"?"#ef4444":"#10b981",lineHeight:1.7,fontWeight:900,padding:"11px",border:`1px solid ${pinShare.urgency==="emergency"?"#ef444466":"#10b98166"}`,borderRadius:7}}>{pinShare.success}</div>
+            <div style={{display:"flex",gap:8,marginTop:9}}>
+              <button onClick={openSharedPinDestination} style={{flex:1,padding:"10px",background:"#0891b222",border:"1px solid #06b6d4",borderRadius:6,color:"#06b6d4",cursor:"pointer",fontWeight:900}}>{pinShare.channel==="dm"?"OPEN DM":"OPEN THREAD"}</button>
+              <button onClick={()=>setSelectedPin(null)} style={{flex:1,padding:"10px",background:"transparent",border:`1px solid ${borderC}`,borderRadius:6,color:mutedC,cursor:"pointer",fontWeight:900}}>DONE</button>
+            </div>
+          </div>)}
+        </div>)}
+        {isSudan&&!pulse&&!selectedPin&&(<div style={{position:"absolute",bottom:16,left:"50%",transform:"translateX(-50%)",zIndex:400,background:bright?"rgba(255,255,255,0.9)":"#1e2c4acc",border:`1px solid ${borderC}`,borderRadius:6,padding:"7px 16px",fontFamily:"Share Tech Mono,monospace",fontSize:14,color:mutedC,backdropFilter:"blur(8px)"}}>{canFieldCollect?"Hover states for status · Click to open State Pulse":"Hover states for analysis · Click to open State Pulse"}</div>)}
         {/* Geo hover card */}
         {geoHover&&(<div className="geo-hover-card" style={{left:Math.min(geoHover.x+16,window.innerWidth-270),top:geoHover.y-90}}>
           <div style={{fontSize:13,color:"#475569",letterSpacing:2,marginBottom:6,fontWeight:"bold"}}>{canFieldCollect?"STATE STATUS":"RAPID ANALYSIS"}</div>
@@ -6983,7 +7411,7 @@ function useAdminStats(isActive=true){
              G5 live feed, G6 refuel status, G10 hook
 ══════════════════════════════════════════════════════════ */
 function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLocationChange}){
-  const {accentColor}=useGlobal();
+  const {accentColor,theme}=useGlobal();
   const cmdColor=accentColor||"#3b82f6";
   const stats=useAdminStats(true);
   const {velocityHistory,velocity,trends,trendsError,refreshTrends,nodes,feed,nodesLoading,nodesError,nodesOwner,refreshNodes,
@@ -6992,6 +7420,21 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   const [hubForm,setHubForm]=useState({name:"",country:"",state:"",latitude:"",longitude:""});
   const [nodeBusy,setNodeBusy]=useState("");
   const [nodeActionError,setNodeActionError]=useState("");
+  const [mapRefreshing,setMapRefreshing]=useState(false);
+  const [mapRefreshedAt,setMapRefreshedAt]=useState("");
+  const [mapRefreshTick,setMapRefreshTick]=useState(0);
+  const refreshNetworkMap=async()=>{
+    if(mapRefreshing)return;
+    setMapRefreshing(true);
+    try{
+      await Promise.allSettled([refreshNodes(),refreshTrends(),window.PIMSI_BACKEND.fetchUploads()]);
+      setBackendUploadTick(v=>v+1);
+      setMapRefreshedAt(new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}));
+    }finally{
+      setMapRefreshTick(v=>v+1);
+      setMapRefreshing(false);
+    }
+  };
   const nodeAction=async(key,fn)=>{if(nodeBusy)return;setNodeBusy(key);setNodeActionError("");
     try{await fn();await refreshNodes();}
     catch(e){setNodeActionError(e.message||"Node action failed.");await refreshNodes();}
@@ -7083,23 +7526,26 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   /* Worker safety map — consented duty location, OWN organisation only
      (is_org_admin RLS). Off-duty workers never appear here. */
   const [workerLoc,setWorkerLoc]=useState(null);
-  const [workerLocError,setWorkerLocError]=useState("");
+  const [workerLocError,setWorkerLocError]=useState("");const [workerRefreshing,setWorkerRefreshing]=useState(false);const [workerRefreshedAt,setWorkerRefreshedAt]=useState("");const [workerRefreshTick,setWorkerRefreshTick]=useState(0);
   const [ackingSafetyId,setAckingSafetyId]=useState(null);
   const workerMapRef=useRef(null);
   const workerLayerRef=useRef(null);
   const refreshWorkerLoc=useCallback(async()=>{
-    try{setWorkerLoc(await window.PIMSI_BACKEND.fetchWorkerLocations());setWorkerLocError("");}
+    setWorkerRefreshing(true);
+    try{const r=await window.PIMSI_BACKEND.fetchWorkerLocations();setWorkerLoc({...r,workers:[...(r.workers||[])],safetyEvents:[...(r.safetyEvents||[])]});setWorkerLocError("");}
     catch(e){setWorkerLocError(e.message||"Could not load worker locations.");}
+    finally{setWorkerRefreshedAt(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}));setWorkerRefreshTick(v=>v+1);setWorkerRefreshing(false);}
   },[]);
-  useEffect(()=>{if(adminTab!=="alerts")return;refreshWorkerLoc();
-    const t=setInterval(refreshWorkerLoc,60000);
+  useEffect(()=>{if(adminTab!=="alerts"&&adminTab!=="overview")return;refreshWorkerLoc();refreshAlerts();
+    const t=setInterval(()=>{refreshWorkerLoc();refreshAlerts();},60000);
     let channel=null;
     try{channel=window.PIMSI_DB.channel("pimsi-worker-safety")
       .on("postgres_changes",{event:"*",schema:"public",table:"worker_duty_sessions"},refreshWorkerLoc)
       .on("postgres_changes",{event:"*",schema:"public",table:"worker_safety_events"},refreshWorkerLoc)
+      .on("postgres_changes",{event:"*",schema:"public",table:"alerts"},refreshAlerts)
       .subscribe();}catch(e){}
     return()=>{clearInterval(t);try{if(channel)window.PIMSI_DB.removeChannel(channel);}catch(e){}};
-  },[adminTab,refreshWorkerLoc]);
+  },[adminTab,refreshWorkerLoc,refreshAlerts]);
   useEffect(()=>{
     if(adminTab!=="alerts"||!workerLoc)return;
     const el=document.getElementById("admin-worker-map");
@@ -7118,11 +7564,11 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
     });
     workerLoc.safetyEvents.filter(e=>e.lat!=null&&e.lng!=null).forEach(e=>{
       pts.push([e.lat,e.lng]);
-      workerMapRef.current._pimsiDot(e.lat,e.lng,"#ef4444",12,`<b style="font-family:monospace">🚨 ${escHtml(e.name)}</b><br>${escHtml(e.type.replace("_"," ").toUpperCase())} · ${new Date(e.ts).toLocaleString()}<br>Last consented location${e.locationAt?": "+new Date(e.locationAt).toLocaleString():""}`,null,e.name);
+      workerMapRef.current._pimsiDot(e.lat,e.lng,"#ef4444",12,`<b style="font-family:monospace">🚨 ${escHtml(e.name)}</b><br>${escHtml(e.type==="pin_emergency"?"EMERGENCY FIELD PIN":e.type.replace(/_/g," ").toUpperCase())} · ${new Date(e.ts).toLocaleString()}<br>${e.type==="pin_emergency"?"Exact pin GPS":"Last consented location"}${e.locationAt?": "+new Date(e.locationAt).toLocaleString():""}`,null,e.name);
     });
     if(pts.length)workerMapRef.current._pimsiFit(pts,13);
     setTimeout(()=>{try{workerMapRef.current.resize();}catch(e){}},200);
-  },[adminTab,workerLoc]);
+  },[adminTab,workerLoc,workerRefreshTick]);
   const ackSafety=async(id)=>{
     if(ackingSafetyId)return;setAckingSafetyId(id);setWorkerLocError("");
     try{await window.PIMSI_BACKEND.ackSafetyEvent(id);
@@ -7210,7 +7656,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
     });
     if(pts.length)meshMapRef.current._pimsiFit(pts,10);
     setTimeout(()=>{try{meshMapRef.current.resize();}catch(e){}},200);
-  },[adminTab,nodes]);
+  },[adminTab,nodes,mapRefreshTick]);
 
   // G2 — Field-report velocity sparkline SVG
   const VelocityChart=()=>{
@@ -7256,14 +7702,14 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   // USERS TAB state
   const [userList,setUserList]=useState([]);
   const [usersLoading,setUsersLoading]=useState(false);
-  const [usersError,setUsersError]=useState("");
+  const [usersError,setUsersError]=useState("");const [usersRefreshedAt,setUsersRefreshedAt]=useState("");const [usersTick,setUsersTick]=useState(0);
   const [userBusy,setUserBusy]=useState(null);
   const [userSearch,setUserSearch]=useState("");
   const refreshUsers=useCallback(async()=>{
     setUsersLoading(true);setUsersError("");
-    try{setUserList(await window.PIMSI_BACKEND.fetchAdminUsers());}
+    try{setUserList([...(await window.PIMSI_BACKEND.fetchAdminUsers())]);}
     catch(e){setUsersError(e.message||"Could not load users.");}
-    finally{setUsersLoading(false);}
+    finally{setUsersRefreshedAt(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}));setUsersTick(v=>v+1);setUsersLoading(false);}
   },[]);
   useEffect(()=>{if(adminTab==="users")refreshUsers();},[adminTab,refreshUsers]);
   const toggleActive=async(u)=>{
@@ -7289,20 +7735,20 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
   const [activity,setActivity]=useState([]);
   const [activityMeta,setActivityMeta]=useState("");
   const [activityLoading,setActivityLoading]=useState(false);
-  const [activityError,setActivityError]=useState("");
+  const [activityError,setActivityError]=useState("");const [activityRefreshedAt,setActivityRefreshedAt]=useState("");const [activityTick,setActivityTick]=useState(0);
   const refreshActivity=useCallback(async()=>{
     setActivityLoading(true);setActivityError("");
-    try{const r=await window.PIMSI_BACKEND.fetchOrgActivity();setActivity(r.rows);setActivityMeta(r.organisation);}
+    try{const r=await window.PIMSI_BACKEND.fetchOrgActivity();setActivity([...(r.rows||[])]);setActivityMeta(r.organisation);}
     catch(e){setActivityError(e.message||"Could not load org activity.");}
-    finally{setActivityLoading(false);}
+    finally{setActivityRefreshedAt(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}));setActivityTick(v=>v+1);setActivityLoading(false);}
   },[]);
   useEffect(()=>{if(adminTab==="activity")refreshActivity();},[adminTab,refreshActivity]);
 
   // SYSTEM STATUS — real backend checks only; no SLA/uptime invention.
-  const systemStatus=trends?.system||{latest:[],checks:[],observedChecks:0,availabilityPct:null,incidents:[]};
+  const [systemRefreshing,setSystemRefreshing]=useState(false);const [systemRefreshedAt,setSystemRefreshedAt]=useState("");const [systemTick,setSystemTick]=useState(0);const refreshSystem=async()=>{if(systemRefreshing)return;setSystemRefreshing(true);try{await Promise.allSettled([refreshTrends(),refreshNodes()]);}finally{setSystemRefreshedAt(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}));setSystemTick(v=>v+1);setSystemRefreshing(false);}};const systemStatus=trends?.system||{latest:[],checks:[],observedChecks:0,availabilityPct:null,incidents:[]};
   const uptimeDays=trends?trends.heartbeatDaily.map(d=>({label:d.label,heartbeats:d.heartbeats,activeNodes:d.activeNodes})):[];
 
-  return(<div className="admin-viewport">
+  return(<div className={`admin-viewport ${theme==="bright"?"theme-bright":"theme-dark"}`}>
     {/* Header */}
     <div style={{padding:"10px 18px",borderBottom:"1px solid #1e293b",display:"flex",justifyContent:"space-between",alignItems:"center",background:"#1e2c4add",backdropFilter:"blur(10px)",flexShrink:0,flexWrap:"wrap",gap:8}}>
       <div style={{display:"flex",alignItems:"center",gap:14,flexWrap:"wrap",minWidth:0}}>
@@ -7315,9 +7761,10 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
           <select aria-label="State" title="State" value={initialState?.name||adminStateOptions[0]?.name||""} onChange={e=>{const st=adminStateOptions.find(x=>x.name===e.target.value);if(onLocationChange)onLocationChange(continent,country,st||null);}} style={{...adminSelectBase,background:"#312e81",border:"1px solid #a78bfa",color:adminRiskColor((adminStateOptions.find(x=>x.name===initialState?.name)||adminStateOptions[0])?.rs??0),flex:"0 1 140px",maxWidth:140}}>{adminStateOptions.map(st=>(<option key={st.name} value={st.name} style={{background:"#312e81",color:adminRiskColor(st.rs??0),fontWeight:700}}>{st.name}</option>))}</select>
         </div>)}
         <span className={`refuel-badge ${refuelClass}`}>NETWORK: {refuelStatus}</span>
-        {pendingAlerts>0&&<span style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#ef4444",background:"#ef444420",border:"1px solid #ef444444",borderRadius:3,padding:"2px 8px",animation:"blink 1.5s infinite"}}>⚠ {pendingAlerts} ALERTS</span>}
+        {(pendingAlerts+backendAlerts.filter(a=>a.status==="ACTIVE").length+dangerAlerts.filter(a=>a.status!=="ACKNOWLEDGED").length)>0&&<span style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#ef4444",background:"#ef444420",border:"1px solid #ef444444",borderRadius:3,padding:"2px 8px",animation:"blink 1.5s infinite"}}>⚠ {pendingAlerts+backendAlerts.filter(a=>a.status==="ACTIVE").length+dangerAlerts.filter(a=>a.status!=="ACKNOWLEDGED").length} ALERTS</span>}
       </div>
       <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",justifyContent:"flex-end"}}>
+        <ThemeToggle/>
         {tabs.map(([id,lbl])=>(<button key={id} className={`admin-btn${adminTab===id?" admin-btn-primary":""}`} onClick={()=>setAdminTab(id)}>{lbl}</button>))}
         <div style={{width:1,height:20,background:"#1e293b"}}/>
         <button className="admin-btn admin-btn-danger" onClick={onExit} style={{flexShrink:0,border:"2px solid #ef4444",color:"#fecaca",background:"#7f1d1d",fontWeight:900}}>✕ CLOSE</button>
@@ -7345,7 +7792,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
 
         {/* Left column: smaller map top, Field-Report Velocity under map */}
         <div style={{display:"flex",flexDirection:"column",borderRight:"1px solid #2b4066",overflow:"hidden",minHeight:0}}>
-          <div className="admin-section-hdr">◈ NETWORK MAP · LIVE <button className="admin-btn" onClick={refreshNodes}>↻ REFRESH</button> <button className="admin-btn" onClick={()=>setAdminTab("activity")}>◎ ORG ACTIVITY</button></div>
+          <div className="admin-section-hdr">◈ NETWORK MAP · LIVE <button className="admin-btn" disabled={mapRefreshing} onClick={refreshNetworkMap}>{mapRefreshing?"↻ REFRESHING…":"↻ REFRESH"}</button>{mapRefreshedAt&&<span style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}>Updated {mapRefreshedAt} · {nodes.filter(n=>n.lat!=null&&n.lng!=null).length} pins</span>} <button className="admin-btn" onClick={()=>setAdminTab("activity")}>◎ ORG ACTIVITY</button></div>
           <div id="admin-mesh-map" style={{flex:"0 0 50%",minHeight:200}}/>
           <div className="pimsi-bright-four" style={{flex:"0 1 auto",maxHeight:190,minHeight:0,overflowY:"auto",borderTop:"1px solid #2b4066"}}>
             <div className="admin-section-hdr">◌ FIELD-REPORT VELOCITY · LIVE</div>
@@ -7357,7 +7804,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
         <div style={{display:"flex",flexDirection:"column",borderRight:"1px solid #2b4066",overflow:"hidden",minHeight:0}}>
           <div style={{flex:"0.85 1 0",minHeight:0,display:"flex",flexDirection:"column",overflow:"hidden"}}>
             <div className="admin-section-hdr" style={{color:"#06b6d4"}}>⬆ FIELD UPLOADS · LIVE</div>
-            <div style={{flex:1,minHeight:0,overflowY:"auto",padding:"0 10px 10px"}}><FieldUploadsTable records={uploadedFieldRecords}/></div>
+            <div style={{flex:1,minHeight:0,overflowY:"auto",padding:"0 10px 10px"}}><FieldUploadsTable records={uploadedFieldRecords} bright={theme==="bright"}/></div>
           </div>
           {/* Live node health — devices / org hubs / data sources */}
           <div className="pimsi-bright-four" style={{flex:"0.75 1 0",maxHeight:"46%",minHeight:0,overflow:"hidden",display:"flex",flexDirection:"column",borderTop:"1px solid #2b4066"}}>
@@ -7369,7 +7816,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
             <div style={{padding:"4px 12px 0",fontFamily:"Share Tech Mono,monospace",fontSize:11,color:"#e2e8f0"}}>↔ Scroll sideways if needed · ↕ scroll for more</div>
             <div style={{overflow:"auto",flex:1,padding:"0 6px 8px",WebkitOverflowScrolling:"touch"}}>
               {nodesLoading&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#ffffff"}}>Loading network status…</div>}
-              {!nodesLoading&&!nodesError&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#ffffff",lineHeight:1.7}}>Nothing here yet. Sign in on a device and it will check in automatically, or add an organisation hub on the right.</div>}
+              {!nodesLoading&&!nodesError&&nodes.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#ffffff",lineHeight:1.7}}>Nothing here yet. Sign in on a device and it will check in automatically.</div>}
               {nodes.length>0&&<table style={{width:"100%",minWidth:340,tableLayout:"fixed",borderCollapse:"collapse",fontSize:11.5,color:"#ffffff",fontWeight:800,fontFamily:"Share Tech Mono,monospace"}}><colgroup>{[27,13,18,9,10,11,12].map((w,i)=><col key={i} style={{width:w+"%"}}/>)}</colgroup>
                 <thead><tr>{["Name","Type","Organisation","Battery","Waiting","Last Seen","Status"].map(h=><th key={h} style={{position:"sticky",top:0,zIndex:1,background:"#1e3a5f",color:"#e2e8f0",textAlign:"left",padding:"6px 4px",whiteSpace:"normal",overflowWrap:"anywhere",lineHeight:1.25}}>{h}</th>)}</tr></thead>
                 <tbody>{nodes.map(n=>{
@@ -7393,19 +7840,8 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
           </div>
         </div>
 
-        {/* Right column: Add Organisation Hub top */}
+        {/* Right column: Network Summary */}
         <div style={{display:"flex",flexDirection:"column",overflow:"hidden",minHeight:0}}>
-          <div style={{padding:"10px 12px",borderBottom:"1px solid #24365a"}}>
-              <div className="admin-section-hdr" style={{padding:"0 0 8px"}}>＋ ADD ORGANISATION HUB</div>
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
-                {[["name","Hub name *"],["country","Country"],["state","State"],["latitude","Latitude (optional)"],["longitude","Longitude (optional)"]].map(([k,label])=>(
-                  <input key={k} aria-label={label} placeholder={label} value={hubForm[k]}
-                    onChange={e=>setHubForm(f=>({...f,[k]:e.target.value}))}
-                    style={{background:"#06080d",border:"1px solid #3b82f633",borderRadius:6,color:"#e2e8f0",fontFamily:"Share Tech Mono,monospace",fontSize:12,padding:"8px 9px",outline:"none",minWidth:0}}/>))}
-                <button className="admin-btn admin-btn-primary" disabled={!!nodeBusy} onClick={addHub}>{nodeBusy==="add-hub"?"SAVING…":"＋ ADD HUB"}</button>
-              </div>
-              <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:11,color:"#64748b",lineHeight:1.6,marginTop:6}}>A new hub shows as “not seen yet” until you press ♥ CHECK IN. Coordinates are optional; only hubs with coordinates appear on the map.</div>
-            </div>
           <div style={{padding:"12px 14px",fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.8}}>
             <b style={{color:"#e2e8f0"}}>NETWORK SUMMARY</b><br/>
             <span style={{color:"#10b981"}}>● {liveCount} live</span> · <span style={{color:"#eab308"}}>● {delayedCount} delayed</span> · <span style={{color:"#ef4444"}}>● {offlineCount} offline / not seen yet</span><br/>
@@ -7438,14 +7874,14 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
             {a.status==="ACTIVE"&&<button className="admin-btn admin-btn-primary" style={{marginTop:9}} disabled={closingAlertId===a.id} onClick={()=>ackBackendAlert(a.id)}>{closingAlertId===a.id?"SAVING…":"✓ ACKNOWLEDGE"}</button>}
           </div>))}
           <div className="admin-section-hdr" style={{padding:"4px 0",color:"#22d3ee"}}>◎ WORKER SAFETY MAP · LIVE · YOUR ORGANISATION ONLY</div>
-          <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7}}>Consented duty location only: workers appear here only while ON DUTY (auto-off max 12h) and vanish off duty. Other organisations' workers are never shown. Pings kept 30 days. <button className="admin-btn" onClick={refreshWorkerLoc}>↻ REFRESH</button></div>
+          <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7}}>Consented duty location only: workers appear here only while ON DUTY (auto-off max 12h) and vanish off duty. Other organisations' workers are never shown. Pings kept 30 days. <button className="admin-btn" disabled={workerRefreshing} onClick={refreshWorkerLoc}>{workerRefreshing?"↻ REFRESHING…":"↻ REFRESH"}</button>{workerRefreshedAt&&<span key={workerRefreshTick} style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}> Updated {workerRefreshedAt} · {(workerLoc?.workers||[]).length} workers · {(workerLoc?.safetyEvents||[]).length} safety</span>}</div>
           {workerLocError&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#f87171",lineHeight:1.7}}>⚠ {workerLocError}</div>}
           <div id="admin-worker-map" style={{height:320,borderRadius:8,border:"1px solid #2b4066",overflow:"hidden"}}/>
           {!workerLoc&&!workerLocError&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8"}}>Loading worker locations…</div>}
           {workerLoc&&workerLoc.safetyEvents.map(e=>(<div key={e.id} className="admin-stat-card" style={{"--accent":"#ef4444"}}>
             <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171",letterSpacing:1}}>{new Date(e.ts).toLocaleString()} · OPEN · LIVE</div>
-            <div style={{fontFamily:"Rajdhani,sans-serif",fontSize:16,color:"#e2e8f0",marginTop:5}}>🚨 {e.type.replace("_"," ").toUpperCase()} — {e.name}</div>
-            <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7,marginTop:4}}>{e.lat!=null?("Last consented location: "+e.lat.toFixed(5)+", "+e.lng.toFixed(5)+(e.accuracyM!=null?" · ±"+Math.round(e.accuracyM)+"m":"")+(e.locationAt?" · "+new Date(e.locationAt).toLocaleString():"")):"No location attached (worker was off duty)."}</div>
+            <div style={{fontFamily:"Rajdhani,sans-serif",fontSize:16,color:"#e2e8f0",marginTop:5}}>🚨 {e.type==="pin_emergency"?"EMERGENCY FIELD PIN":e.type.replace(/_/g," ").toUpperCase()} — {e.name}</div>
+            <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7,marginTop:4}}>{e.lat!=null?((e.type==="pin_emergency"?"Exact pin GPS: ":"Last consented location: ")+e.lat.toFixed(5)+", "+e.lng.toFixed(5)+(e.accuracyM!=null?" · ±"+Math.round(e.accuracyM)+"m":"")+(e.locationAt?" · "+new Date(e.locationAt).toLocaleString():"")):"No location attached (worker was off duty)."}</div>
             <button className="admin-btn admin-btn-primary" style={{marginTop:9}} disabled={ackingSafetyId===e.id} onClick={()=>ackSafety(e.id)}>{ackingSafetyId===e.id?"SAVING…":"✓ ACKNOWLEDGE"}</button>
           </div>))}
           {workerLoc&&workerLoc.workers.length===0&&workerLoc.safetyEvents.length===0&&<div className="admin-stat-card" style={{"--accent":"#10b981",color:"#94a3b8",fontFamily:"Share Tech Mono,monospace"}}>No workers on duty in your organisation. Off-duty workers are not tracked.</div>}
@@ -7470,7 +7906,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
             <div style={{fontFamily:"Rajdhani,sans-serif",fontSize:16,color:"#e2e8f0",marginTop:5}}>{e.msg}</div>
           </div>))}
           <div className="admin-section-hdr" style={{padding:"8px 0"}}>⬆ FIELD UPLOADS · LIVE</div>
-          <FieldUploadsTable records={uploadedFieldRecords}/>
+          <FieldUploadsTable records={uploadedFieldRecords} bright={theme==="bright"}/>
         </div>
       </div>)}
 
@@ -7534,7 +7970,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
       </div>)}
 
       {adminTab==="activity"&&!isPhone&&(<div style={{flex:1,overflow:"auto"}}>
-        <div className="admin-section-hdr">◎ ORG ACTIVITY · LIVE <button className="admin-btn" onClick={refreshActivity}>↻ REFRESH</button> <button className="admin-btn" onClick={()=>setAdminTab("overview")}>← BACK TO OVERVIEW</button></div>
+        <div className="admin-section-hdr">◎ ORG ACTIVITY · LIVE <button className="admin-btn" disabled={activityLoading} onClick={refreshActivity}>{activityLoading?"↻ REFRESHING…":"↻ REFRESH"}</button>{activityRefreshedAt&&<span key={activityTick} style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}>Updated {activityRefreshedAt} · {activity.length} entries</span>} <button className="admin-btn" onClick={()=>setAdminTab("overview")}>← BACK TO OVERVIEW</button></div>
         <div style={{padding:"14px 18px"}}>
           <div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",lineHeight:1.7,marginBottom:12}}>Safe transparency for the org Admin{activityMeta?" · "+activityMeta:""}: barter requests and completed trades, field reports submitted, listings, thread posts, safety events and alerts. Names and state level only — no emails, exact GPS, billing, suspensions or approval decisions.</div>
           {activityLoading&&<div style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#94a3b8",marginBottom:12}}>Loading org activity…</div>}
@@ -7589,14 +8025,14 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
       </div>)}
 
       {/* ── USERS TAB ─────────────────────────────────────────────────────── */}
-      {adminTab==="users"&&!isPhone&&(<div style={{flex:1,overflow:"auto"}}>
-        <div className="admin-section-hdr">◎ USER & DOMAIN MANAGEMENT · LIVE <button className="admin-btn" onClick={refreshUsers}>↻ REFRESH</button></div>
+      {adminTab==="users"&&!isPhone&&(<div className="admin-users-panel" style={{flex:1,overflow:"auto"}}>
+        <div className="admin-section-hdr">◎ USER & DOMAIN MANAGEMENT · LIVE <button className="admin-btn" disabled={usersLoading} onClick={refreshUsers}>{usersLoading?"↻ REFRESHING…":"↻ REFRESH"}</button>{usersRefreshedAt&&<span key={usersTick} style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}>Updated {usersRefreshedAt} · {userList.length} users</span>}</div>
         <div style={{padding:"12px 18px"}}>
           <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:14}}>
             <input value={userSearch} onChange={e=>setUserSearch(e.target.value)} placeholder="Search name or email..." style={{flex:1,maxWidth:320,background:"#223354",border:"1px solid #1e293b",borderRadius:5,color:"#e2e8f0",fontFamily:"Share Tech Mono,monospace",fontSize:13,padding:"7px 12px",outline:"none"}} onFocus={e=>e.target.style.borderColor="#3b82f6"} onBlur={e=>e.target.style.borderColor="#1e293b"}/>
-            <span style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#475569"}}>{userList.filter(u=>u.status==="approved").length} APPROVED · {userList.filter(u=>u.status==="suspended").length} SUSPENDED · {userList.filter(u=>u.status==="pending").length} PENDING · {userList.filter(u=>u.online).length} ONLINE NOW</span>
+            <span className="admin-users-count" style={{fontFamily:"Share Tech Mono,monospace",fontSize:13,color:"#475569"}}>{userList.filter(u=>u.status==="approved").length} APPROVED · {userList.filter(u=>u.status==="suspended").length} SUSPENDED · {userList.filter(u=>u.status==="pending").length} PENDING · {userList.filter(u=>u.online).length} ONLINE NOW</span>
           </div>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1.4fr 100px 100px 90px 160px 160px",gap:10,padding:"6px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#334155",letterSpacing:1,borderBottom:"1px solid #2b4066",marginBottom:4}}>
+          <div className="admin-users-head" style={{display:"grid",gridTemplateColumns:"1fr 1.4fr 100px 100px 90px 160px 160px",gap:10,padding:"6px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#334155",letterSpacing:1,borderBottom:"1px solid #2b4066",marginBottom:4}}>
             <span>NAME</span><span>EMAIL</span><span>ROLE</span><span>LAST SEEN</span><span>STATUS</span><span>ACCOUNT</span><span>PRESENCE</span>
           </div>
           {usersError&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#f87171"}}>⚠ {usersError}</div>}
@@ -7604,7 +8040,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
           {!usersLoading&&!usersError&&userList.length===0&&<div style={{padding:"10px 12px",fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#94a3b8"}}>No user profiles yet.</div>}
           {userList.filter(u=>!userSearch||(u.name+u.email+(u.organisation||"")).toLowerCase().includes(userSearch.toLowerCase())).map(u=>{
             const roleColor=u.role==="field"?"#06b6d4":u.role==="admin"?"#8b5cf6":"#3b82f6";
-            return(<div key={u.id} style={{display:"grid",gridTemplateColumns:"1fr 1.4fr 100px 100px 90px 160px 160px",gap:10,padding:"10px 12px",borderBottom:"1px solid #080e1a",alignItems:"center",background:"#1e2c4a",marginBottom:2,borderRadius:4,transition:"background .15s"}} onMouseOver={e=>e.currentTarget.style.background="#223354"} onMouseOut={e=>e.currentTarget.style.background="#1e2c4a"}>
+            return(<div key={u.id} className="admin-users-row" style={{display:"grid",gridTemplateColumns:"1fr 1.4fr 100px 100px 90px 160px 160px",gap:10,padding:"10px 12px",borderBottom:"1px solid #080e1a",alignItems:"center",background:"#1e2c4a",marginBottom:2,borderRadius:4,transition:"background .15s"}} onMouseOver={e=>e.currentTarget.style.background="#223354"} onMouseOut={e=>e.currentTarget.style.background="#1e2c4a"}>
               <span style={{fontFamily:"Rajdhani,sans-serif",fontSize:14,fontWeight:"bold",color:"#e2e8f0"}}>{u.name}{u.isOwner?" 👑":""}<span style={{display:"block",fontFamily:"Share Tech Mono,monospace",fontSize:11,fontWeight:"normal",color:"#64748b"}}>{u.organisation}</span></span>
               <span style={{fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#475569",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{u.email}</span>
               <span style={{fontFamily:"Share Tech Mono,monospace",fontSize:11,color:roleColor,background:`${roleColor}14`,border:`1px solid ${roleColor}33`,borderRadius:3,padding:"2px 6px",textAlign:"center"}}>{u.role.toUpperCase()}</span>
@@ -7621,7 +8057,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
               </div>
             </div>);
           })}
-          <div style={{marginTop:14,padding:"10px 12px",background:"#1a2742",border:"1px solid #2b4066",borderRadius:4,fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#334155",lineHeight:1.8}}>
+          <div className="admin-users-foot" style={{marginTop:14,padding:"10px 12px",background:"#1a2742",border:"1px solid #2b4066",borderRadius:4,fontFamily:"Share Tech Mono,monospace",fontSize:12,color:"#334155",lineHeight:1.8}}>
             <span style={{color:"#10b981"}}>LIVE: </span>approved user profiles and presence. Suspending blocks approved access and is recorded in the audit log; a user already signed in may need to sign out for it to take full effect.
           </div>
         </div>
@@ -7629,7 +8065,7 @@ function AdminGlobalDashboard({onExit,user,continent,country,initialState,onLoca
 
       {/* ── SYSTEM STATUS — real checks, no SLA invention ── */}
       {adminTab==="uptime"&&!isPhone&&(<div style={{flex:1,overflow:"auto"}}>
-        <div className="admin-section-hdr">◈ SYSTEM STATUS · LIVE CHECKS — NO SLA CLAIM <button className="admin-btn" onClick={refreshTrends}>↻ RE-CHECK</button></div>
+        <div className="admin-section-hdr">◈ SYSTEM STATUS · LIVE CHECKS — NO SLA CLAIM <button className="admin-btn" disabled={systemRefreshing} onClick={refreshSystem}>{systemRefreshing?"↻ RE-CHECKING…":"↻ RE-CHECK"}</button>{systemRefreshedAt&&<span key={systemTick} style={{fontSize:11,color:"#7dd3fc",fontWeight:800}}>Updated {systemRefreshedAt} · {systemStatus.latest.length} components</span>}</div>
         <div style={{padding:"16px 18px"}}>
           {trendsError&&<div style={{color:"#f87171",fontFamily:"Share Tech Mono,monospace",fontSize:13,marginBottom:12}}>⚠ {trendsError}</div>}
           {trends?.setupNeeded?.length>0&&<div style={{color:"#eab308",fontFamily:"Share Tech Mono,monospace",fontSize:12,lineHeight:1.7,marginBottom:12}}>Some system data is still being prepared. {trends.setupNeeded.join(" · ")}</div>}
